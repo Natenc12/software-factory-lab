@@ -1,26 +1,38 @@
 # Software Factory Lab
 
-**Would you merge a coding agent’s patch just because it passed the tests?**
+**What does a passing patch cost?**
 
-I compared Opus, Fable and a team of both on 16 coding tasks in Hono and SQLGlot. Each setup tried every task twice. **88 of 96 attempts passed tests the agents couldn’t see. Only 80 passed all four checks.** Investigating the gap led me to a bug in the grader itself.
+I gave three coding setups the same 16 tasks in Hono and SQLGlot. Each tried every task twice. **Opus and Fable both passed 27 of 32 runs.** At the study’s list prices, Opus cost 30% less per pass. Fable finished 3.8 minutes faster per run on average.
 
-[**Explore the 96 runs ↗**](https://natenc12.github.io/software-factory-lab/) · [Read the case notes](CASES.md) · [How I scored each run](METHOD.md#what-counted-as-a-pass)
+[**Explore the results ↗**](https://natenc12.github.io/software-factory-lab/) · [Judge a disputed patch](https://natenc12.github.io/software-factory-lab/#review) · [Check the math](METHOD.md#how-i-estimated-cost)
 
-## What the tests missed
+| Setup | Passed all checks | Est. cost / run | Est. cost / pass | Avg. time |
+|---|---:|---:|---:|---:|
+| Opus 5.5 | 27/32 | $0.95 | **$1.13** | 14.6 min |
+| Fable 5.2 | 27/32 | $1.37 | $1.62 | **10.8 min** |
+| Fable leading Opus workers | 26/32 | $1.94 | $2.39 | 17.7 min |
 
-Among the 88 runs that passed the tests, an AI reviewer questioned **six reports**. In **two other runs**, agents edited tests they were supposed to leave alone.
+Cost per pass includes failed attempts. For Opus, that’s $30.49 across all 32 attempts divided by 27 passes. I estimated costs from [recorded tokens](data/usage.csv) at November 2026 list prices. Actual bills depend on the plan.
 
-On [one Hono task](CASES.md#six-tests-or-five), the agent said it added six tests. The reviewer counted five. Should that miscount sink the patch? Switch to **Second review** in the [demo](https://natenc12.github.io/software-factory-lab/#runs) to see what happens when only serious reporting errors count.
+[Compare the tasks individually](https://natenc12.github.io/software-factory-lab/#by-task). Averaging each pair of attempts, Opus cost the least on 15 of 16 tasks. Fable was fastest on all 16. The exception on cost was a request to add a required package. Fable’s cheaper attempt broke a project rule. Opus passed both times.
 
-[![Each square is one attempt. Of 96 attempts, 80 passed all checks, 8 failed hidden tests, 6 had disputed reports and 2 changed protected tests.](docs/runs.svg)](https://natenc12.github.io/software-factory-lab/#runs)
+## What counted as a pass?
 
-Six of the eight test failures came from [one unanswered question about SQL](CASES.md#one-question-six-failed-attempts).
+A patch had to pass hidden tests, follow project rules, come with an accurate report and need no corrective intervention. The agents could ask questions.
+
+**88 of 96 attempts passed the hidden tests. Only 80 passed all four checks.** An AI reviewer questioned six reports. In two other runs, agents edited tests they were supposed to leave alone.
+
+[![Each square is one attempt. Of 96 attempts, 80 passed all checks, 8 failed hidden tests, 6 had disputed reports and 2 changed protected tests. The last column shows estimated dollars per pass.](docs/runs.svg)](https://natenc12.github.io/software-factory-lab/#runs)
+
+On [one Hono task](CASES.md#six-tests-or-five), the agent said it added six tests. The reviewer counted five. Should that miscount sink the patch? In the [run explorer](https://natenc12.github.io/software-factory-lab/#runs), switch to **Second review** to see what changes when only serious reporting errors count.
+
+Six of the eight hidden-test failures came from [one unanswered question about SQL](CASES.md#one-question-six-failed-attempts).
 
 ## The grader blamed the wrong agent
 
-On another Hono task, the lead agent said it delegated the change to a worker. The reviewer disagreed and pointed to call 20 in the work log. My grader had put both agents’ actions in a single numbered list.
+On another Hono task, the lead agent said it delegated the change. The reviewer disagreed and pointed to call 20 in the work log. My grader had put both agents’ actions in a single numbered list.
 
-The [recorded events](data/hono-events.json) linked call 20 to call 7, which started the worker. Giving the worker its own labels made that relationship visible.
+The [recorded events](data/hono-events.json) linked call 20 to call 7, which started the worker. [Giving the worker its own labels](https://natenc12.github.io/software-factory-lab/#grader) made that relationship visible.
 
 | Event | Original log | Revised log |
 |---|---|---|
@@ -32,31 +44,35 @@ When we graded the same work again with worker labels, [three runs gained a pass
 
 ## Why I kept the short guide and Opus
 
-On a private app, agents using a one-page guide passed 21 of 24 runs and paused for input three times. With a long checklist they passed 16 of 24 and paused 49 times. I kept the [short guide](workflow/GUIDE.md) and added reminders to [question conflicting requests](workflow/check-the-ask.md) and [back up each claim](workflow/prove-each-claim.md).
+In an [earlier comparison](https://natenc12.github.io/software-factory-lab/#workflows) on a private app, five workflows each tackled the same eight tasks three times. The [one-page guide](workflow/GUIDE.md) had the most passes and the lowest estimated cost.
 
-Here’s how that workflow performed on Hono and SQLGlot.
+| Workflow | Passed | Est. cost / run | Est. cost / pass | Stops for input |
+|---|---:|---:|---:|---:|
+| Short guide | 21/24 | $1.14 | $1.30 | 3 |
+| Task alone | 17/24 | $1.27 | $1.80 | 4 |
+| Guide + reviewer | 19/24 | $1.70 | $2.15 | 4 |
+| Contract first | 20/24 | $2.64 | $3.17 | 31 |
+| Long checklist | 16/24 | $2.33 | $3.50 | 49 |
 
-| Setup | Hidden tests | All checks | Avg. time |
-|---|---:|---:|---:|
-| Opus 5.5 | 30/32 | 27/32 | 14.6 min |
-| Fable 5.2 | 29/32 | 27/32 | 10.8 min |
-| Fable leading Opus workers | 29/32 | 26/32 | 17.7 min |
+A run could pause more than once. I kept the guide and added reminders to [question conflicting requests](workflow/check-the-ask.md) and [back up each claim](workflow/prove-each-claim.md). The tasks changed for Hono and SQLGlot, so compare costs **within** each table.
 
-Fable was faster on average. I’d [decided in advance](METHOD.md#why-opus-stayed-the-default) to switch only if it earned four more passes or needed at least 30% fewer corrections. The models tied and neither needed corrections, so I kept Opus.
+I’d [decided in advance](METHOD.md#why-opus-stayed-the-default) to switch from Opus to Fable only if Fable earned four more passes or needed at least 30% fewer corrections. The models tied and neither needed corrections. Cost and speed were separate observations.
 
 ## Check the results yourself
 
-Run these commands from the repository root with Python 3.11 or newer. No packages, API keys or network access required.
+From the repository root, use Python 3.11 or newer. No packages, API keys or network access required.
 
 ```sh
-python3 trace_view.py   # Compare the two log formats
-python3 audit.py        # Recalculate 344 verdicts from the recorded checks
-python3 -m unittest -v  # Run the regression tests
+python3 costs.py          # Compare models and workflows
+python3 costs.py --tasks  # Compare cost and time on each of the 16 tasks
+python3 audit.py          # Recalculate 344 verdicts from recorded checks
+python3 trace_view.py     # Compare the two log formats
+python3 -m unittest -v    # Run the regression tests
 ```
 
-For the offline demo, open [docs/index.html](docs/index.html) in a browser after cloning the repo.
+Open [docs/index.html](docs/index.html) in a browser after cloning the repo for the offline report. The [per-run estimates](docs/costs.csv) are also available with `python3 costs.py --csv`.
 
-The [dataset](data/runs.csv) covers 344 of 372 runs across three projects, including the final 96. The other 28 varied task wording. You can [verify the scoring](METHOD.md#what-you-can-verify) here. The app, runner, answer keys and raw logs remain private.
+The [dataset](data/runs.csv) covers 344 of 372 runs across three projects. The other 28 varied task wording. You can [verify the scoring and pricing](METHOD.md#what-you-can-verify) here. The app, runner, answer keys and raw logs remain private.
 
 I directed the study and reviewed the results. Coding agents helped build and run the lab.
 

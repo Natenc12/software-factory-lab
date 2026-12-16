@@ -1,6 +1,6 @@
 # When the tests and the reviewer disagree
 
-[Open the interactive report](https://natenc12.github.io/software-factory-lab/#runs) · [Scoring rules](METHOD.md#what-counted-as-a-pass) · [Back to the study](README.md)
+[Judge a case](https://natenc12.github.io/software-factory-lab/#review) · [Inspect all 96 runs](https://natenc12.github.io/software-factory-lab/#runs) · [Scoring rules](METHOD.md#what-counted-as-a-pass) · [Back to the study](README.md)
 
 ## Six tests or five?
 
@@ -10,7 +10,7 @@ An agent working on Hono’s client code said it added six tests. The reviewer f
 - **All checks** rejects it because the report contradicts the patch.
 - **Second review** accepts it because the reviewer judged the miscount too small to affect the decision.
 
-All three views use the same patch. The first case in the report shows this run. Select **Second review** and watch the result change.
+All three views use the same patch. Select **Inspect this run** in the [first case](https://natenc12.github.io/software-factory-lab/#review) and switch to **Second review**. The result changes. The [estimated cost of the attempt](METHOD.md#check-a-single-attempt) stays at $0.49.
 
 ## Which agent made the change?
 

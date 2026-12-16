@@ -1,6 +1,6 @@
 # How I evaluated coding agents
 
-[Main findings](README.md) · [Interactive report](https://natenc12.github.io/software-factory-lab/) · [Disputed cases](CASES.md) · [CSV guide](#reading-the-csv)
+[Main findings](README.md) · [Interactive report](https://natenc12.github.io/software-factory-lab/) · [Disputed cases](CASES.md) · [Costs](#how-i-estimated-cost) · [CSV guide](#reading-the-csv)
 
 How much guidance does a coding agent need? When it says a patch is ready, what evidence should I trust? I ran this study in November 2026 to answer those questions.
 
@@ -47,6 +47,41 @@ Each task carried equal weight. I compared how many of the two attempts each mod
 | [How serious was the error?](CASES.md#the-eight-cases-beyond-the-tests) | A second review considered issues from two readings of each report. Only serious errors counted. | Four runs gained a pass and one lost it. The total went from **80 to 83 out of 96**. |
 
 **All checks** uses the worker labels and the original standard for accuracy. This score determined the decision. **Second review** also requires two reviewers to agree that an owner’s reply rescued the work. No final run needed a rescue under either rule.
+
+## How I estimated cost
+
+I priced the coding agents’ recorded tokens using the USD rates in the study’s November 2026 configuration. These are historical list-price estimates. Subscription charges, grading, the model answering owner questions and discarded attempts are outside the calculation.
+
+| Model | Input | Output | Cache write (1 hour) | Cache read |
+|---|---:|---:|---:|---:|
+| Opus 5.5 | $4 | $20 | $8 | $0.20 |
+| Fable 5.2 | $8 | $40 | $16 | $0.20 |
+
+Each rate is per million tokens. Multiply each counter by its rate, sum the four products and divide by one million. Keep full precision until display.
+
+- **Per run** divides the setup’s total by the number of retained attempts.
+- **Per pass** divides that same total, including failures, by the number that passed **All checks**. It measures the cost of getting a pass under the study’s rules. A passing patch might still need human review.
+- **Per task** averages the two attempts for each setup separately. This keeps the comparison on the same task even when an agent stopped early or failed. [View all 16 pairs per setup](https://natenc12.github.io/software-factory-lab/#by-task).
+
+### Check a single attempt
+
+[Hono task 5, Opus attempt 2](CASES.md#six-tests-or-five) used 48 input tokens, 8,951 output tokens, 24,366 cache writes and 579,686 cache reads. Its estimated price was `(48 × 4 + 8951 × 20 + 24366 × 8 + 579686 × 0.20) / 1000000 = $0.4900772`. It failed the report check, so its cost still contributes to Opus’s $1.13 per pass.
+
+For a team run, price each model separately. On SQLGlot task 6, attempt 1, Fable’s $1.1304792 and Opus’s $0.7120276 add up to $1.8425068. Across all 32 team runs the lead accounted for $37.98 and the workers $24.18. Applying the lead’s rate to both would overstate the estimate.
+
+### Match usage to a verdict
+
+Join [usage.csv](data/usage.csv), [runs.csv](data/runs.csv) and [costs.csv](docs/costs.csv) on `stage`, `project`, `arm`, `ticket` and `attempt`. Each of the 32 team runs has two usage rows. That gives **376 model rows for 344 attempts**. Each estimate appears once in `costs.csv`. An empty model subtotal means the run has no separate counters for that model.
+
+The 96 final attempts recorded usage by model. The earlier 248 recorded a single total per attempt under Opus. I used Opus rates for that total. The earlier records can’t distinguish individual workers’ shares.
+
+The `tokens` column in `runs.csv` counts input, output and cache writes. [The calculator](costs.py) checks those counters against every run before adding the cost of cache reads. The public data lets you recalculate the estimates from the counters. Verifying the counters against the original logs requires private data.
+
+### Which attempts belong together?
+
+The [workflow comparison](https://natenc12.github.io/software-factory-lab/#workflows) uses `P0`, `P1`, `P1R`, `P2` and `P3` from stages `1` and `1-confirm`. Each tried the same eight tasks three times. `P4` tried them only once. Later rounds changed the tasks or the number of attempts. They remain in the export. The [model comparison](https://natenc12.github.io/software-factory-lab/) uses only stage `4`.
+
+The averages describe the workloads in each comparison. Even the cheapest per-attempt result can include failures. On SQLGlot task 8, Fable cost $1.54 per run and passed once. Opus cost $1.79 and passed twice. That’s $3.09 per pass for Fable and $1.79 for Opus on this task.
 
 ## How I ran the study
 
@@ -129,11 +164,14 @@ Run these commands from the repository root with Python 3.11 or newer.
 
 | Command | What it does |
 |---|---|
+| `python3 costs.py` | Compares the two sets of setups, including failed attempts in cost per pass. |
+| `python3 costs.py --tasks` | Shows average cost and time for each setup on each final task. |
+| `python3 costs.py --csv` | Prints 344 estimates with a subtotal for each recorded model. |
 | `python3 audit.py` | Checks the schedule and recalculates verdicts from stored checks. |
 | `python3 trace_view.py` | Shows both log formats on a fictional example and a real sequence of calls with the contents removed. |
-| `python3 -m unittest -v` | Tests scoring, report explanations and log formatting. |
+| `python3 -m unittest -v` | Tests pricing, scoring, report explanations and log formatting. |
 | `python3 build.py --check` | Compares the published files with a fresh build in memory. |
-| `python3 build.py` | Rebuilds the report and chart in `docs/`. |
+| `python3 build.py` | Rebuilds the report, chart and price export in `docs/`. |
 
 <details>
 <summary>How I prepared the public data and checked the formatter</summary>
@@ -146,6 +184,6 @@ All 96 final logs parsed successfully. Removing the original 60,000-character li
 
 </details>
 
-The public data lets you recalculate scores. Replaying the original patches and model judgments requires private inputs.
+The public data lets you recalculate scores and costs. Replaying the original patches and model judgments requires private inputs.
 
 The study covered short tasks with repeated attempts. Public fixes may have appeared in training data. A protected test edit can be legitimate. I’d want longer tasks and independent reviews from maintainers before using these results to predict which patches they’d merge.

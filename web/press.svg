@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-197 -278 760 571" fill="none" stroke="#222320" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  <defs>
+    <pattern id="shadow" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 0h1v1H0zM2 2h1v1H2z" stroke="none" fill="#26241f"/>
+    </pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
+      <path d="M2 0v6" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="stripes" width="14" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-32)">
+      <path d="M0 0h7v12H0z" fill="#242521" stroke="none"/>
+    </pattern>
+    <g id="bolt">
+      <circle r="3.5" fill="#f8f8f3" stroke-width="1.5"/>
+      <path d="m-1 1 2-2" stroke-width="1.1"/>
+    </g>
+    <g id="wheel">
+      <circle r="9.5" fill="#a3a59f"/>
+      <circle r="6.7" fill="#eff0eb" stroke-width="1.4"/>
+      <circle r="2.2" fill="#272826" stroke="none"/>
+    </g>
+    <g id="foot">
+      <path d="m0 0 22 9 18-7v29l-18 7-22-9Z" fill="#878b86"/>
+      <path d="m0 0 22 9v29l-22-9z" fill="#caccc5"/>
+      <path d="m0 22 22 9 18-7v7l-18 7-22-9Z" fill="#282a28"/>
+    </g>
+    <g id="cross"><path d="M-8 0H8M0-8V8"/></g>
+    <g id="box">
+      <path d="M0 0 74-29.6 148 0v70l-74 29.6L0 70Z" fill="#fc6527"/>
+      <path d="M0 0 74-29.6 148 0 74 29.6Z" fill="#ff9362"/>
+      <path d="M74 29.6 148 0v70L74 99.6Z" fill="#de4918"/>
+      <path d="m27-10.8 20-8L121 10.8v23l-4-2.4-3 4.7-4-2-4 5-5-1v-19.5Z" fill="#ffdbac" stroke-width="1.65"/>
+      <g transform="matrix(1 .4 0 1 0 0)">
+        <path d="m22 27-9 8 9 8m24-16 9 8-9 8m-8-22-9 28" stroke-width="5" fill="none"/>
+        <path d="M10 59h34" stroke-width="2.5"/>
+      </g>
+      <g transform="matrix(1 -.4 0 1 74 29.6)">
+        <rect x="34" y="37" width="31" height="24" rx="1" fill="#fffdf4" stroke-width="1.6"/>
+        <path d="M39 42v9m4-9v9m4-9v9m7-9v9m6-9v9" stroke-width="2.3"/>
+        <path d="M50 42v9m8-9v9m-19 5h12" stroke-width="1.1"/>
+      </g>
+    </g>
+  </defs>
+  <g stroke="#c6c6c0" stroke-width="1.3">
+    <path d="M-174 49 432 291M-153-11 550 270M-92-104 545 151M93 187l390-156M-161 74 243-87" stroke-dasharray="6 8"/>
+    <use href="#cross" x="-174" y="49"/><use href="#cross" x="448" y="45"/>
+    <use href="#cross" x="507" y="255"/><use href="#cross" x="122" y="175"/>
+  </g>
+  <path d="M-143 65 79-24l460 184-189 82Z" fill="url(#shadow)" stroke="none" opacity=".6"/>
+  <path d="M-140 61 86-29 299 56 73 147Z" fill="#262622" stroke="none"/>
+  <path d="M-175 16V1l120-48 95 38V6l-120 48z" fill="#bbbdb8"/>
+  <path d="m-175 1 120-48 95 38-120 48z" fill="#fafaf6"/>
+  <path d="m-145 0 25 10 7-3-25-10z" fill="#333632"/>
+  <use href="#foot" x="-105" y="24"/><use href="#foot" x="68" y="92"/>
+  <use href="#foot" x="223" y="30"/>
+  <!-- Instrument enclosure -->
+  <path d="M-112-69 104 17 284-55V93L104 165-112 79Z" fill="#aeb2af"/>
+  <path d="m-112-88 216 86v154l-216-86z" fill="#e6e6df"/>
+  <path d="m104-2 180-72V80l-180 72z" fill="#bfc3c0"/>
+  <path d="m-112 66 216 86 180-72v11l-180 72-216-86Z" fill="#353836"/>
+  <path d="m-112-87 180-72 216 86L104-1Z" fill="#fdfdf8"/>
+  <path d="m-112-68 216 86 180-72" fill="none"/>
+  <path d="m-112-80 216 86 180-72" stroke="white" stroke-width="1"/>
+  <g transform="matrix(1 .4 0 1 -112 -87)">
+    <path d="M12 30h192v112H12Z" fill="#f8f8f3"/>
+    <use href="#bolt" x="21" y="39"/><use href="#bolt" x="195" y="39"/>
+    <use href="#bolt" x="21" y="133"/><use href="#bolt" x="195" y="133"/>
+    <rect x="32" y="46" width="152" height="43" rx="4" fill="#343633"/>
+    <rect x="38" y="51" width="96" height="33" rx="2.5" fill="#21231f" stroke="#10110f"/>
+    <g fill="#fcfdf1" stroke="none" font-family="Plex,monospace" font-size="19" font-weight="bold" letter-spacing="1.3">
+      <text x="46" y="74" id="pressReadout">__PRICE__</text>
+    </g>
+    <circle cx="158" cy="67.5" r="13.5" fill="#141711"/>
+    <circle cx="158" cy="67.5" r="10" fill="#fa6423"/>
+    <path d="m158 61v5" stroke="#ffdfbf" stroke-width="2.5"/>
+    <path d="M33 104h82m-82 6h82m-82 6h82m-82 6h82" stroke-width="3.1"/>
+    <path d="M142 107h36v11h-36z" fill="url(#stripes)" stroke-width="1.4"/>
+    <path d="M128 100v25" stroke="#b5b7b3" stroke-width="1.3"/>
+  </g>
+  <!-- Conveyor aperture -->
+  <g transform="matrix(1 -.4 0 1 104 -1)">
+    <path d="M13 147V43L23 33H155L167 45V147Z" fill="#ff692e"/>
+    <path d="M22 148V52l9-9h117l10 10v95z" fill="#282a29"/>
+    <path d="M27 135V56l9-8h107l9 10v86z" fill="#191b19"/>
+    <path d="M24 133V55l8-9h110l8 8H37v80Z" fill="#a03b1b"/>
+    <path d="M44 55v46m16-46v52m16-52v58m16-58v58m16-58v52m16-52v47m16-47v43" stroke="#41453f" stroke-width="1.8"/>
+    <use href="#bolt" x="8" y="28"/><use href="#bolt" x="172" y="28"/>
+  </g>
+  <!-- Roller bed -->
+  <use href="#foot" x="319" y="209"/><use href="#foot" x="436" y="162"/>
+  <path d="m128 101 129-51 235 94v34l-129 52-235-94Z" fill="#878a84"/>
+  <path d="m128 101 129-51 235 94-129 52Z" fill="#fefefa"/>
+  <path d="m128 101 235 95v34l-235-94Z" fill="#deded7"/>
+  <g transform="matrix(1 .4 -1 .4 251 47)">
+    <rect x="0" y="0" width="235" height="117" fill="#555952"/>
+    <path d="M9 4v109m15-109v109m15-109v109m15-109v109m15-109v109m15-109v109m15-109v109m15-109v109m15-109v109m15-109v109m15-109v109m15-109v109m15-109v109m15-109v109m15-109v109" stroke="#e1e3df" stroke-width="10"/>
+    <path d="M6 5v107m15-107v107m15-107v107m15-107v107m15-107v107m15-107v107m15-107v107m15-107v107m15-107v107m15-107v107m15-107v107m15-107v107m15-107v107m15-107v107m15-107v107" stroke="white" stroke-width="2.5"/>
+    <path d="M0 0H235M0 117H235" stroke-width="2.8"/>
+  </g>
+  <g transform="matrix(1 .4 0 1 128 101)">
+    <use href="#wheel" x="17" y="18"/><use href="#wheel" x="50" y="18"/>
+    <use href="#wheel" x="83" y="18"/><use href="#wheel" x="116" y="18"/>
+    <use href="#wheel" x="149" y="18"/><use href="#wheel" x="182" y="18"/>
+    <use href="#wheel" x="215" y="18"/>
+  </g>
+  <g transform="matrix(1 -.4 0 1 363 196)">
+    <path d="M15 10h99v15H15z" fill="#50534e"/>
+    <path d="M15 11h99v14H15z" fill="url(#hatch)" stroke="none"/>
+    <use href="#bolt" x="7" y="17"/><use href="#bolt" x="122" y="17"/>
+  </g>
+  <path d="M186 104 300 65l99 52-97 36Z" fill="#262723" opacity=".48" stroke="none"/>
+  <g id="parcel"><use href="#box" x="233" y="50"/></g>
+  <!-- Printer tray -->
+  <g transform="matrix(1 .4 -1 .4 68 -159)">
+    <rect x="19" y="22" width="178" height="122" rx="7" fill="#dedfd9"/>
+    <rect x="26" y="30" width="164" height="106" rx="4" fill="#f7f8f4"/>
+    <path d="M27 118h162v17H27Z" fill="#cbcdc8" stroke-width="1.6"/>
+    <rect x="37" y="68" width="142" height="22" rx="6" fill="#7c7f79"/>
+    <rect x="41" y="73" width="134" height="13" rx="3" fill="#242520"/>
+    <path d="M45 102h126M45 108h126" stroke="#888c85" stroke-width="1.5"/>
+    <path d="M32 159h47m8 0h16m53 0h27" stroke-width="2.5"/>
+  </g>
+  <g transform="matrix(1 .4 0 1 37 -108)">
+    <path d="M0 0v-105q0-38-27-40h123q26 2 26 40V0Z" fill="#fffef9"/>
+    <path d="M-27-145h123q16 1 22 18H-4q-6-17-23-18Z" fill="#dcdfd9"/>
+    <path d="M14-112h91m-91 9h43m14 0h34" stroke-width="2.7"/>
+    <path d="M14-91h92M14-34h92" stroke-dasharray="3 4" stroke-width="1.6"/>
+    <path d="M16-21h12m7 0h22m26 0h22" stroke-width="2"/>
+    <g id="printMark">
+      <circle cx="61" cy="-62" r="21" fill="#fff1e7" stroke="#ef5a20" stroke-width="3"/>
+      <path d="m49-62 8 8 16-17" stroke="#ef5a20" stroke-width="5"/>
+    </g>
+  </g>
+  <g transform="translate(231 -109)">
+    <path d="M-16 24v-8h32v8a16 6 0 0 1-32 0Z" fill="#989b97"/>
+    <ellipse cy="16" rx="16" ry="6" fill="#dadcd6"/>
+    <path d="M-11 14V-6c0-14 22-14 22 0v20q-11 8-22 0Z" fill="#ff6826"/>
+    <path d="M-6 7V-5" stroke="#ffdacc" stroke-width="3.2"/>
+    <path d="M-28-2l-9-6m65 6 10-6M0-30v-10" stroke="#e65218" stroke-width="3"/>
+  </g>
+</svg>

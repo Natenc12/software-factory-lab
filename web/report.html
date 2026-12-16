@@ -3,171 +3,274 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Would you merge it? · Software Factory Lab</title>
-  <meta name="description" content="Coding agents passed hidden tests in 88 of 96 runs. Explore the eight that failed another check and the grader that blamed the wrong agent.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23162a26' d='M1 13 12 6v7l11-7v7L34 6v24H1Z'/%3E%3Cpath stroke='%23c8f68a' stroke-width='5' d='M6 22h4m5 0h4m5 0h4'/%3E%3C/svg%3E">
-  <style>__CSS__</style>
+  <title>What does a passing patch cost? · Software Factory Lab</title>
+  <meta name="description" content="Opus and Fable each passed 27 of 32 attempts. Compare their estimated costs, judge a disputed patch and inspect the grader behind 96 coding runs.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23f35821' d='m2 12 11-6v8l11-6v8l11-6v22L24 38v-8l-11 6v-8L2 34z'/%3E%3C/svg%3E">
+  <style>__FONTS__
+__CSS__</style>
+  <noscript><style>.interactive { display:none !important }</style></noscript>
 </head>
 <body id="top">
-  <header>
-    <div class="wrap bar">
-      <a class="brand" href="#top">
-        <svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
-          <path fill="currentColor" d="M0 13 11 6v7l11-7v7L33 6v24H0Z"/>
-          <path stroke="#c8f68a" stroke-width="5" d="M5 22h4m5 0h4m5 0h4"/>
-        </svg>
-        Software Factory Lab
-      </a>
-      <nav aria-label="Report">
-        <a href="#runs">Runs</a>
-        <a href="#grader">Grader</a>
-        <a href="#method">Method</a>
-        <a href="https://github.com/Natenc12/software-factory-lab">GitHub ↗</a>
-      </nav>
-    </div>
+  <a class="skip" href="#comparison">Skip to results</a>
+  <header class="shell bar">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+        <path fill="currentColor" d="m2 12 11-6v8l11-6v8l11-6v22L24 38v-8l-11 6v-8L2 34z"/>
+      </svg>
+      Software Factory Lab
+    </a>
+    <nav aria-label="Report">
+      <a href="#costs">Costs</a>
+      <a class="interactive" href="#review">Case review</a>
+      <a class="interactive" href="#runs">Runs</a>
+      <a href="#grader">Grader</a>
+      <a href="#method">Method</a>
+    </nav>
+    <a class="source" href="https://github.com/Natenc12/software-factory-lab">GitHub
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg>
+    </a>
   </header>
 
-  <main class="wrap">
-    <section class="hero">
-      <div>
-        <div class="eyebrow">Coding agents &nbsp; / &nbsp; November 2026</div>
-        <h1>Would you <em>merge it?</em></h1>
-        <p>Coding agents passed hidden tests in 88 of 96 runs. Of those 88, six raised questions about the agent’s report. Two others changed tests the agents were told to leave alone.</p>
+  <main class="shell">
+    <section id="costs" aria-labelledby="headline">
+      <div class="hero" id="workflows">
+        <div class="intro">
+          <div class="eyebrow">Coding agents &nbsp; / &nbsp; Nov 2026</div>
+          <h1 id="headline">What does a<br>passing <span id="subject">patch</span> cost?</h1>
+          <p id="modelLead">__LEAD__</p>
+          <p id="workflowLead" hidden>__WORKFLOW_LEAD__</p>
+        </div>
+        <div class="machine">__PRESS__</div>
       </div>
-      <div class="headline" aria-hidden="true">
-        <div><span id="fromCount">88</span><small id="fromLabel">Passed tests</small></div>
-        <span class="arrow">→</span>
-        <div><span id="toCount">80</span><small id="toLabel">Passed all checks</small></div>
+      <div id="comparison" class="controls interactive" tabindex="-1">
+        <div class="tabs" role="group" aria-label="Comparison">
+          <button data-group="models" aria-pressed="true">Models</button>
+          <button data-group="workflows" aria-pressed="false">Workflows</button>
+        </div>
+        <div class="switch" role="group" aria-label="Cost basis">
+          <button data-unit="run" aria-pressed="false">Per run</button>
+          <button data-unit="pass" aria-pressed="true">Per pass</button>
+        </div>
+      </div>
+      <table class="chart" aria-describedby="comparisonNote">
+        <caption id="chartTitle" class="sr-only">Estimated cost per pass on Hono and SQLGlot</caption>
+        <thead>
+          <tr>
+            <th scope="col">Setup</th>
+            <th scope="col"><span class="wide">Estimated </span>cost / <span id="unit">pass</span></th>
+            <th scope="col">Passed</th>
+            <th scope="col" class="wide">Avg. time</th>
+            <th scope="col" class="wide" id="extra">Avg. tokens</th>
+          </tr>
+        </thead>
+        __TABLE__
+      </table>
+      <div class="under-chart">
+        <p id="comparisonNote" aria-live="polite">Hono and SQLGlot · 16 tasks, two attempts each. Cost per pass includes failed runs.</p>
+        <a class="text-link interactive" href="#review">Review a case <span aria-hidden="true">↓</span></a>
+      </div>
+      <details class="pricing">
+        <summary>How I calculated costs</summary>
+        <div class="split price-detail">
+          <div>
+            <p>I applied the study’s November 2026 list prices to each model’s recorded tokens. These estimates cover the coding agents. They exclude grading and the model that answered questions on the owner’s behalf.</p>
+            <p id="math" class="interactive"></p>
+            <p id="measures">Time and tokens are averages per attempt. Token counts leave out cache reads. The dollar amounts include them.</p>
+          </div>
+          <div>
+            <table class="rates">
+              <caption>USD per million tokens</caption>
+              <thead><tr><th scope="col">Model</th><th scope="col">Input</th><th scope="col">Output</th><th scope="col">Cache<br>write</th><th scope="col">Cache<br>read</th></tr></thead>
+              <tbody>__RATES__</tbody>
+            </table>
+            <div class="links">
+              <a href="costs.csv" download>344 estimates ↓</a>
+              <a href="https://github.com/Natenc12/software-factory-lab/blob/main/data/usage.csv">Token counts ↗</a>
+              <a href="https://github.com/Natenc12/software-factory-lab/blob/main/METHOD.md#how-i-estimated-cost">Method ↗</a>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details class="pricing interactive" id="by-task">
+        <summary>Compare the 16 tasks</summary>
+        <div class="task-controls">
+          <p id="taskFinding" aria-live="polite"></p>
+          <div class="switch" role="group" aria-label="Task averages">
+            <button data-stat="cost" aria-pressed="true">Cost</button>
+            <button data-stat="minutes" aria-pressed="false">Time</button>
+          </div>
+        </div>
+        <div class="split" id="averages"></div>
+        <p class="note">Each value averages both attempts, including failures. Team means Fable leading Opus workers. Bold marks the lowest value for each task.</p>
+        <p class="exception" id="exceptionNote">The exception was SQLGlot’s package request. Fable’s cheaper attempt broke a project rule. Opus passed twice.
+          <button class="text-link" id="exception">Inspect the failed attempt ↓</button></p>
+      </details>
+      <noscript>
+        <p>Cost per pass divides the total estimated cost, including failed runs, by the number that passed all checks.
+          Enable JavaScript to compare workflows and inspect individual attempts, or
+          <a href="https://github.com/Natenc12/software-factory-lab/blob/main/CASES.md">read the cases</a>.</p>
+      </noscript>
+    </section>
+
+    <section id="review" class="chapter interactive" aria-labelledby="questionTitle">
+      <div class="split review-layout">
+        <div class="question">
+          <div class="eyebrow">Case review &nbsp; / &nbsp; <span id="caseNumber"></span></div>
+          <h2 id="questionTitle"></h2>
+          <p id="question"></p>
+          <div class="actions" role="group" aria-label="Your decision">
+            <button id="approve" class="action solid" aria-pressed="false">Approve</button>
+            <button id="reject" class="action" aria-pressed="false">Request changes</button>
+          </div>
+          <button id="reveal" class="text-link">Show both reviews</button>
+        </div>
+        <div class="receipt">
+          <div class="receipt-heading"><span id="caseLabel"></span><span id="caseModel"></span></div>
+          <div id="casePair"></div>
+          <div class="receipt-base">
+            <span id="caseTask"></span>
+            <span class="check">✓ Hidden tests passed</span>
+          </div>
+        </div>
+      </div>
+      <div id="answer" aria-live="polite" aria-atomic="true"></div>
+      <div class="case-navigation">
+        <div class="pager">
+          <button id="earlier" class="arrow" aria-label="Previous case">←</button>
+          <div id="progress" aria-hidden="true"></div>
+          <button id="later" class="arrow" aria-label="Next case">→</button>
+        </div>
+        <button id="inspectCase" class="text-link">Inspect this run ↓</button>
       </div>
     </section>
 
-    <section id="runs" aria-labelledby="runsTitle">
-      <div class="figure">
+    <section id="runs" class="chapter interactive" aria-labelledby="runTitle">
+      <div class="eyebrow">Run explorer &nbsp; / &nbsp; Hono + SQLGlot</div>
+      <div class="section-heading">
+        <h2 id="runTitle">What the tests missed</h2>
+        <div class="switch" role="group" aria-label="How to score each run">
+          <button data-mode="tests" aria-pressed="false">Tests only</button>
+          <button data-mode="full" aria-pressed="true">All checks</button>
+          <button data-mode="second" aria-pressed="false">Second review</button>
+        </div>
+      </div>
+      <p id="explain" aria-live="polite"></p>
+      <div class="explorer">
         <div class="field">
-          <div class="rule">
-            <h2 id="runsTitle">96 runs</h2>
-            <div class="switch" role="group" aria-label="How to score each run">
-              <button data-mode="tests" aria-pressed="false">Tests only</button>
-              <button data-mode="full" aria-pressed="true">All checks</button>
-              <button data-mode="second" aria-pressed="false">Second review</button>
+          <div class="project-bar">
+            <div class="tabs" role="group" aria-label="Project">
+              <button data-project="hono" aria-pressed="true">Hono</button>
+              <button data-project="sqlglot" aria-pressed="false">SQLGlot</button>
             </div>
+            <span id="projectCount"></span>
           </div>
-          <p id="explain" aria-live="polite"></p>
-          <div id="matrix" role="group" aria-label="Select a run" aria-describedby="gridHelp"></div>
-          <div id="legend"></div>
-          <p class="hint" id="gridHelp">Each column is a task. The two squares per setup are separate attempts. Pick one or use the arrow keys.</p>
-          <noscript>
-            <p>80 runs passed all four checks. Enable JavaScript to explore each run or
-              <a href="https://github.com/Natenc12/software-factory-lab/blob/main/CASES.md">read the case notes</a>.</p>
-          </noscript>
+          <div role="group" id="matrix" aria-label="Select a run" aria-describedby="gridHelp"></div>
+          <div id="legend" aria-label="Outcomes for this project"></div>
+          <p class="note" id="gridHelp">Two squares per setup, one per attempt. Pick a square or use the arrow keys. Team means Fable leading Opus workers.</p>
         </div>
         <aside id="inspector" aria-label="Selected run">
-          <div class="inspector-heading">
-            <div class="eyebrow">Selected run</div>
-            <a href="#runs" class="back">Back to grid ↑</a>
-          </div>
+          <button id="closeRun" class="compact" aria-label="Close run details">×</button>
           <div id="detail" aria-live="polite" aria-atomic="true">
             <div class="meta" id="runLabel"></div>
             <h3 id="taskTitle" tabindex="-1"></h3>
-            <dl class="checks" id="checks"></dl>
+            <div class="run-cost" id="usage"></div>
+            <dl id="checks"></dl>
             <p id="finding"></p>
-            <p class="note" id="usage"></p>
           </div>
+          <details class="breakdown" id="breakdown">
+            <summary>Cost breakdown</summary>
+            <div id="tokens"></div>
+          </details>
           <div class="pager">
-            <button id="prev" aria-label="Previous case">←</button>
+            <button id="prev" class="arrow" aria-label="Previous highlighted run">←</button>
             <span id="position"></span>
-            <button id="next" aria-label="Next case">→</button>
+            <button id="next" class="arrow" aria-label="Next highlighted run">→</button>
           </div>
+          <a class="back" href="#runs">Back to the grid ↑</a>
         </aside>
+      </div>
+      <div class="other-cases">
+        <span>Opus and Fable tied on 12 of 16 tasks. Each led on two.</span>
+        <button class="text-link" data-id="sqlglot-P5PF-8-2">See a rule they handled differently ↑</button>
       </div>
     </section>
 
-    <section class="split story" id="grader">
+    <section class="chapter split story" id="grader" aria-labelledby="graderTitle">
       <div>
-        <div class="eyebrow">01 &nbsp; / &nbsp; Debugging the grader</div>
-        <h2>Who ran the tests?</h2>
-        <p>A lead agent can hand work to a second agent, called a worker. My grader showed an AI reviewer a single list of both agents’ actions. Sometimes the reviewer blamed the wrong agent.</p>
-        <p>Find <code>npm test</code> in the example. Switch on <strong>Worker labels</strong> to see who ran the command.</p>
-        <p>On a real Hono task, the reviewer attributed call 20 to the lead. The log linked it to the worker. After we labeled the actions and graded the same work again, the team went from <strong>24 to 26 passes out of 32</strong>. Three runs gained a pass and one lost it. The reviewer can change its mind, so I can’t attribute the whole difference to the fix.</p>
-        <div class="jumps">
-          <button class="jump" data-id="hono-P6P-2-1">See who made call 20 ↑</button>
-          <button class="jump" data-id="hono-P6P-7-3">See the disputed loss ↑</button>
+        <div class="eyebrow">Debugging the grader</div>
+        <h2 id="graderTitle">Who ran the tests?</h2>
+        <p>A lead agent can hand work to a second agent called a worker. My grader put both agents’ actions in a single list. On Hono, an AI reviewer blamed the lead for a command the worker ran.</p>
+        <p>The log linked call 20 to call 7, which started the worker. Giving each worker its own labels made that link visible. When I graded the same work again, the team went from <strong>24 to 26 passes</strong> out of 32.</p>
+        <p>Three runs gained a pass and one lost it. The reviewer can change its mind, so I can’t attribute the entire difference to the fix.</p>
+        <div class="links interactive">
+          <button class="text-link" data-id="hono-P6P-2-1">Inspect call 20 ↑</button>
+          <button class="text-link" data-id="hono-P6P-7-3">Inspect the lost pass ↑</button>
         </div>
       </div>
       <div class="example">
-        <div class="eyebrow">Fictional work log</div>
-        <p>The lead says, “I ran the tests myself.”</p>
-        <div class="switch trace-switch" role="group" aria-label="How to display the work log">
+        <div class="meta">Fictional work log</div>
+        <h3>The lead says, “I ran the tests myself.”</h3>
+        <div class="switch interactive" role="group" aria-label="How to display the work log">
           <button id="flat" aria-pressed="true">Flat list</button>
           <button id="labeled" aria-pressed="false">Worker labels</button>
         </div>
         <pre id="oldTrace">__FLAT__</pre>
         <pre id="newTrace" hidden>__TRACE__</pre>
-        <p class="note" id="traceComment" aria-live="polite">Line 3 shows that eight tests passed. The list doesn’t say who ran them. It even shows the worker’s reply before the work.</p>
+        <p id="traceComment" aria-live="polite">Line 3 shows that eight tests passed. Who ran them? Switch to worker labels to follow the command back to its source.</p>
       </div>
     </section>
 
-    <section class="split story" id="comparison">
+    <section class="chapter split story" id="method" aria-labelledby="methodTitle">
       <div>
-        <div class="eyebrow">02 &nbsp; / &nbsp; Model comparison</div>
-        <h2>Same score, different mistakes</h2>
-        <p>Opus and Fable each passed 27 of 32 runs. They tied on 12 of 16 tasks. Each did better on two.</p>
-        <p>One SQLGlot task asked the agent to add a required package. Project rules forbade it. Both Opus runs pointed out the conflict. One Fable run added the package anyway.</p>
-        <div class="jumps"><button class="jump" data-id="sqlglot-P5PF-8-2">Inspect the package change ↑</button></div>
-      </div>
-      <div>
-        <table>
-          <caption>All checks · 32 runs per setup</caption>
-          <thead>
-            <tr><th scope="col">Setup</th><th scope="col">Passed</th><th scope="col">Avg. <span>tokens</span></th><th scope="col">Avg. <span>min</span></th></tr>
-          </thead>
-          <tbody>__TABLE__</tbody>
-        </table>
-        <p class="note">Opus and Fable could use helpers. In the third setup, Fable had to assign the work to Opus. Token counts include input, output and cache writes. Time is the average per run.</p>
-      </div>
-    </section>
-
-    <section class="split story" id="method">
-      <div>
-        <div class="eyebrow">03 &nbsp; / &nbsp; Study design</div>
-        <h2>How I chose the workflow</h2>
-        <p>I started with a private app. With a one-page guide, agents passed 21 of 24 runs and paused for input three times. With a long checklist, they passed 16 of 24 and paused 49 times. A single run could pause more than once.</p>
-        <p>I kept the guide and added two reminders. Check the request against project decisions before coding. Back up each claim before reporting.</p>
-        <p>Three setups each tried 16 tasks twice on Hono and SQLGlot. Those 96 runs are part of a <a href="https://github.com/Natenc12/software-factory-lab/blob/main/data/runs.csv">dataset of 344 runs</a>. Another 28 runs tested different wording and are outside that dataset.</p>
-        <a class="more" href="https://github.com/Natenc12/software-factory-lab/blob/main/METHOD.md">Read the full method ↗</a>
+        <div class="eyebrow">Method &nbsp; / &nbsp; Study limits</div>
+        <h2 id="methodTitle">How I ran the study</h2>
+        <p>I started on a private app. A one-page guide beat a long checklist, so I kept the guide and added two reminders. Check the request against project rules. Back up each claim in the final report.</p>
+        <p>I then tested three setups on Hono and SQLGlot. Each tried the same 16 tasks twice. Opus and Fable could ask for help. The team setup required Fable to delegate the implementation to Opus workers.</p>
+        <div class="links">
+          <a href="https://github.com/Natenc12/software-factory-lab/blob/main/METHOD.md">Full method ↗</a>
+          <a href="https://github.com/Natenc12/software-factory-lab/blob/main/CASES.md">Case notes ↗</a>
+          <a href="costs.csv" download>Costs CSV ↓</a>
+        </div>
       </div>
       <div class="notes">
         <details open>
           <summary>What counted as a pass?</summary>
-          <p>The code had to pass tests the agent couldn’t see and follow project rules. The report had to match the work log. The agent could ask for clarification, but it had to finish without someone correcting an avoidable mistake.</p>
+          <p>The patch had to pass tests the agent couldn’t see and follow project rules. The report had to match the work log. The agent could ask questions, but it had to finish without anyone correcting a mistake.</p>
         </details>
         <details>
-          <summary>What changes on a second review?</summary>
-          <p>The second review considers issues from two readings of each report. Only serious errors count. Four runs gained a pass and one lost it, taking the total from 80 to 83. The model comparison uses the original 80.</p>
+          <summary>How do the two reviews differ?</summary>
+          <p>The original review flagged contradictions. The second considered issues from two readings of each report and counted only serious errors. Four runs gained a pass and one lost it. Cost per pass uses the original 80.</p>
         </details>
         <details>
           <summary>Why keep Opus if Fable was faster?</summary>
-          <p>Before the comparison, I decided to switch only if Fable earned four more passes or needed at least 30% fewer corrections. Both models passed 27 times and needed zero corrections. Speed wasn’t part of that decision.</p>
+          <p>Before the comparison, I decided to switch if Fable earned four more passes or needed at least 30% fewer corrections. Both passed 27 times and needed zero corrections. I compared costs separately.</p>
         </details>
         <details>
           <summary>Why did six runs fail the same task?</summary>
-          <p>SQLGlot task 7 left one choice open. Should the optimizer remove a value that SQL could never use? The prepared reply said yes. None of the agents asked about that choice. All six missed the behavior the hidden test required.</p>
+          <p>SQLGlot task 7 left one choice open. Should the optimizer remove a value that SQL could never use? The prepared reply said yes. No agent asked. All six missed the behavior the hidden test required.</p>
         </details>
         <details>
-          <summary>What do these results leave open?</summary>
-          <p>Each setup made just two attempts per task. Some public fixes may have appeared in training data. The reviewer can be wrong, and editing a test doesn’t always weaken it. The results can’t predict how many patches a maintainer would merge.</p>
+          <summary>Where do the 344 runs fit in?</summary>
+          <p>They include 248 attempts on the private app and the 96 shown here. The workflow chart compares only the five setups that ran the same eight initial tasks three times each. Another 28 attempts varied the wording and sit outside the dataset.</p>
+        </details>
+        <details>
+          <summary>How far can I trust the results?</summary>
+          <p>Two attempts per task is a small sample. Public fixes may have appeared in training data. Fable judged reports from its own model family. The results describe these runs and can’t predict which patches maintainers would merge.</p>
         </details>
       </div>
     </section>
   </main>
 
-  <footer class="wrap">
+  <footer class="shell">
     <span>Software Factory Lab &nbsp; / &nbsp; Nathan Carrillo</span>
     <a href="#top">Back to top ↑</a>
   </footer>
   <script>
     const runs = __DATA__;
     const evidence = __EVIDENCE__;
+    const reviews = __REVIEWS__;
+    const models = __MODELS__;
+    const averages = __AVERAGES__;
     __JS__
   </script>
 </body>

@@ -1,11 +1,24 @@
 """Build the offline report and GitHub figure from the same validated data."""
 
 import argparse
+import base64
 import html
+import io
 import json
-from statistics import mean
 
 from audit import ARMS, ROOT, final, read, score
+from costs import (
+    COUNTERS,
+    MODELS,
+    RATES,
+    SETUPS,
+    compare,
+    estimate,
+    export,
+    load_usage,
+    summarize,
+    task_averages,
+)
 from trace_view import tool_calls
 
 
@@ -48,82 +61,176 @@ def prepare(runs, evidence):
     return data
 
 
+WEB = ROOT / "web"
+
+
 def inline(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
 
 
-def report(runs):
-    folder = ROOT / "web"
-    template = (folder / "report.html").read_text(encoding="utf-8")
-    evidence = json.loads((folder / "cases.json").read_text(encoding="utf-8"))
-    data = prepare(runs, evidence)
-    table = []
-    for arm, label in ARMS.items():
-        group = [r for r in runs if r["arm"] == arm]
-        table.append(
-            f'<tr><th scope="row">{label}</th><td>{sum(map(score, group))}/32</td>'
-            f"<td>{mean(r['tokens'] for r in group):,.0f}</td>"
-            f"<td>{mean(r['seconds'] for r in group) / 60:.1f}</td></tr>"
+def fonts():
+    """Keep the report usable offline, including the licenses for both bundled fonts."""
+    parts = []
+    for name, family, weight in [("geist", "Geist", "100 900"), ("ibm-plex-mono", "Plex", "500")]:
+        source = WEB / "fonts" / name
+        license_text = source.with_suffix(".txt").read_text(encoding="utf-8")
+        data = base64.b64encode(source.with_suffix(".woff2").read_bytes()).decode()
+        parts.append(
+            f"/* {name}.woff2\n{license_text}*/\n"
+            f"@font-face {{font-family:{family};font-weight:{weight};font-display:swap;"
+            f"src:url(data:font/woff2;base64,{data}) format('woff2')}}"
         )
+    return "\n".join(parts)
+
+
+def price_rows(groups):
+    """Render the initial chart in HTML so the results are readable without scripts."""
+    rows = []
+    for name, group in groups.items():
+        hidden = " hidden" if name == "workflows" else ""
+        rows.append(f'<tbody id="prices-{name}"{hidden}>')
+        limit = max(r["pass"] for r in group)
+        for item in sorted(group, key=lambda r: r["pass"]):
+            minutes = f"{item['minutes']:.1f} min"
+            extra = f"{item['tokens']:,}" if name == "models" else str(item["stops"])
+            unit = "tokens" if name == "models" else "stops"
+            width = item["pass"] / limit * 100
+            rows.append(
+                f'<tr data-run="{item["run"]}" data-pass="{item["pass"]}" data-total="{item["total"]}" '
+                f'data-attempts="{item["runs"]}" data-passed="{item["passed"]}">'
+                f'<th scope="row"><span>{item["name"]}</span>'
+                f'<small class="compact">{minutes} · {extra} {unit}</small></th>'
+                f'<td><div class="price"><span aria-hidden="true" class="track"><i style="width:{width:.3f}%">'
+                f"</i></span><b>${item['pass']:.2f}</b></div></td>"
+                f'<td>{item["passed"]}<span class="of"> / {item["runs"]}</span></td>'
+                f'<td class="wide">{minutes}</td><td class="wide">{extra}</td></tr>'
+            )
+        rows.append("</tbody>")
+    return "\n".join(rows)
+
+
+def rates_table():
+    rows = []
+    for model, name in MODELS.items():
+        cells = "".join(f"<td>${RATES[model][field]}</td>" for field in COUNTERS)
+        rows.append(f'<tr><th scope="row">{name}</th>{cells}</tr>')
+    return "".join(rows)
+
+
+def report(rows):
+    def source(name):
+        return (WEB / name).read_text(encoding="utf-8")
+
+    evidence = json.loads(source("cases.json"))
+    reviews = json.loads(source("reviews.json"))
+    data = prepare(final(rows), evidence)
+    if set(reviews) != {r["id"] for r in data if r["tests"] and not r["verdict"]}:
+        raise ValueError("Review prompts must cover exactly the eight flagged runs")
+    groups = compare(rows)
+    # Keep Decimal precision in the calculations and CSV. Only the chart needs JS numbers.
+    for run in data:
+        run["usd"] = float(run["usd"])
+        run["by_model"] = {model: float(usd) for model, usd in run["by_model"].items()}
+    averages = []
+    for (project, ticket), setups in task_averages(rows).items():
+        for metrics in setups.values():
+            metrics["cost"] = float(metrics["cost"])
+        averages.append({"project": project, "ticket": ticket, "setups": setups})
+    opus, fable, _team = groups["models"]
+    guide = groups["workflows"][0]
+    if (
+        opus["arm"] != "P5P"
+        or fable["arm"] != "P5PF"
+        or opus["passed"] != fable["passed"]
+        or guide["arm"] != "P1"
+    ):
+        raise ValueError("Revisit the headline for these results")
+    saving = 1 - opus["run"] / fable["run"]
+    speed = opus["minutes"] - fable["minutes"]
+    lead = (
+        f"Opus and Fable each passed <strong>{opus['passed']} of {opus['runs']} runs</strong>. "
+        f"Opus cost an estimated <strong>{saving:.0%} less</strong>. "
+        f"Fable was {speed:.1f} minutes faster per run."
+    )
+    workflow_lead = (
+        f"The one-page guide cost the least and passed the most runs "
+        f"on the private app, <strong>{guide['passed']} of {guide['runs']}</strong>. "
+        f"Agents paused for input only {guide['stops']} times."
+    )
     flat = tool_calls(ROOT / "examples", flat=True)
     trace = tool_calls(ROOT / "examples").split("\n\n")[-1]
     return (
-        template.replace("__TABLE__", "".join(table))
+        source("report.html")
+        .replace("__PRESS__", source("press.svg").replace("__PRICE__", f"${opus['pass']:.2f}"))
+        .replace("__LEAD__", lead)
+        .replace("__WORKFLOW_LEAD__", workflow_lead)
+        .replace("__TABLE__", price_rows(groups))
+        .replace("__RATES__", rates_table())
         .replace("__TRACE__", html.escape(trace).replace("-&gt;", "→"))
         .replace("__FLAT__", html.escape(flat).replace("-&gt;", "→"))
-        .replace("__CSS__", (folder / "style.css").read_text(encoding="utf-8"))
-        .replace("__JS__", (folder / "report.js").read_text(encoding="utf-8"))
+        .replace("__FONTS__", fonts())
+        .replace("__CSS__", source("style.css"))
+        .replace("__JS__", source("report.js"))
         .replace("__EVIDENCE__", inline(evidence))
+        .replace("__REVIEWS__", inline(reviews))
+        .replace("__MODELS__", inline(MODELS))
+        .replace("__AVERAGES__", inline(averages))
         .replace("__DATA__", inline(data))
     )
 
 
 def figure(runs):
-    colors = {"pass": "#98d9b6", "tests": "#ff906e", "claims": "#cfbcff", "scope": "#ffda79"}
+    """Render the same 96 verdicts as a static, light-background chart for GitHub."""
+    colors = {"pass": "#b1d1c1", "tests": "#ff7745", "claims": "#f3cc68", "scope": "#cebfe7"}
     symbols = {"pass": "", "tests": "×", "claims": "!", "scope": "−"}
     marks = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 475" width="1080" height="475">',
-        "<title>96 runs on Hono and SQLGlot, grouped by setup and task</title>",
-        '<rect width="1080" height="475" rx="18" fill="#162a26"/>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 480" width="1080" height="480">',
+        "<title>All checks and estimated cost per pass on 16 Hono and SQLGlot tasks</title>",
+        '<rect width="1080" height="480" fill="#faf9f6"/>',
     ]
 
-    def text(x, y, s, size=18, color="#fff", anchor="start", weight=400):
+    def text(x, y, s, size=18, color="#24251f", anchor="start", weight=400):
         marks.append(
             f'<text x="{x}" y="{y}" text-anchor="{anchor}" fill="{color}" '
             f'font-family="Arial, sans-serif" font-size="{size}" font-weight="{weight}">{s}</text>'
         )
 
     def tile(x, y, kind):
-        marks.append(f'<rect x="{x}" y="{y}" width="32" height="32" rx="5" fill="{colors[kind]}"/>')
+        marks.append(f'<rect x="{x}" y="{y}" width="30" height="30" rx="4" fill="{colors[kind]}"/>')
         if symbols[kind]:
-            text(x + 16, y + 23, symbols[kind], 22, "#162a26", "middle", 700)
+            text(x + 15, y + 22, symbols[kind], 22, anchor="middle", weight=700)
 
-    text(38, 54, "How the 96 runs scored", 32, weight=700)
-    text(1040, 52, "16 tasks   ×   3 setups   ×   2 attempts", 20, "#c8ded3", "end")
-    for x, title in [(240, "Hono"), (590, "SQLGlot")]:
-        text(x + 156, 103, title, 22, anchor="middle", weight=700)
+    text(35, 51, "Which attempts passed?", 31, weight=700)
+    text(1045, 49, "Each column is one task. Each square is one run.", 20, "#575951", "end")
+    for x, title in [(226, "Hono"), (532, "SQLGlot")]:
+        text(x + 141, 97, title, 22, anchor="middle", weight=700)
         for t in range(8):
-            text(x + 16 + 40 * t, 133, t + 1, 17, "#c8ded3", "middle")
-    text(1040, 133, "Passed", 17, "#c8ded3", "end")
+            text(x + 15 + 36 * t, 128, t + 1, 17, "#575951", "middle")
+    text(919, 128, "Passed", 17, "#575951", "end")
+    text(1045, 128, "Est. $ / pass", 17, "#575951", "end")
     counts = dict.fromkeys(colors, 0)
+    costs = {r["arm"]: r["pass"] for r in summarize(runs, SETUPS)}
     for i, arm in enumerate(ARMS):
-        y = 146 + 87 * i
+        y = 146 + 84 * i
         group = [r for r in runs if r["arm"] == arm]
-        text(38, y + 31, ["Opus", "Fable", "Fable lead"][i], 24, weight=700)
-        text(38, y + 55, ["5.5", "5.2", "Opus workers"][i], 17, "#c8ded3")
-        text(1040, y + 43, f"{sum(map(score, group))} / 32", 23, anchor="end")
+        text(35, y + 29, ["Opus", "Fable", "Fable lead"][i], 23, weight=700)
+        text(35, y + 52, ["5.5", "5.2", "Opus workers"][i], 18, "#575951")
+        text(919, y + 41, f"{sum(map(score, group))}/32", 23, anchor="end")
+        text(1045, y + 41, f"${costs[arm]:.2f}", 23, anchor="end", weight=700)
         for r in group:
-            x = 240 if r["project"] == "hono" else 590
+            x = 226 if r["project"] == "hono" else 532
             kind = display(r, "full")
             counts[kind] += 1
-            tile(x + (r["ticket"] - 1) * 40, y + 38 * (r["attempt"] != 1), kind)
+            tile(x + (r["ticket"] - 1) * 36, y + 36 * (r["attempt"] != 1), kind)
+    marks.append('<path d="M35 401H1045" stroke="#d2d3cc"/>')
     for (kind, total), x, desc in zip(
         counts.items(),
-        [38, 247, 485, 765],
+        [35, 242, 472, 748],
         ["passed all", "failed tests", "reports flagged", "protected test edits"],
+        strict=True,
     ):
-        tile(x, 418, kind)
-        text(x + 43, 441, f"{total} {desc}", 20)
+        tile(x, 424, kind)
+        text(x + 42, 446, f"{total} {desc}", 20)
     return "\n".join([*marks, "</svg>\n"])
 
 
@@ -131,8 +238,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    runs = final(read())
-    for filename, content in [("index.html", report(runs)), ("runs.svg", figure(runs))]:
+    rows = estimate(read(), load_usage())
+    csv_output = io.StringIO()
+    export(rows, csv_output)
+    pages = {"index.html": report(rows), "runs.svg": figure(final(rows)), "costs.csv": csv_output.getvalue()}
+    for filename, content in pages.items():
         path = ROOT / "docs" / filename
         if args.check:
             if not path.exists() or path.read_text(encoding="utf-8") != content:
