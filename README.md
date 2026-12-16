@@ -1,64 +1,63 @@
-# Software Factory Lab · Who ran the tests?
+# Software Factory Lab
 
-**[Explore 96 runs in the interactive report ↗](https://natenc12.github.io/software-factory-lab/)** · [Study design](METHOD.md) · [Disputed cases](CASES.md)
+**Would you merge a coding agent’s patch just because it passed the tests?**
 
-A coding agent said a worker made the change. The model grading the report said the lead did it. **The grader had lost track of who did what.**
+I compared Opus, Fable and a team of both on 16 coding tasks in Hono and SQLGlot. Each setup tried every task twice. **88 of 96 attempts passed tests the agents couldn’t see. Only 80 passed all four checks.** Investigating the gap led me to a bug in the grader itself.
 
-On one Hono ticket, the judge cited tool call 20 as evidence against the lead. The original log put the lead and its worker in one numbered list. Look up [call 20](data/hono-events.json) and its parent is **7**, the call that launched the worker. With separate labels, the same action is **A13**, the worker’s thirteenth call.
+[**Explore the 96 runs ↗**](https://natenc12.github.io/software-factory-lab/) · [Read the case notes](CASES.md) · [How I scored each run](METHOD.md#what-counted-as-a-pass)
 
-| Flat list | With worker labels |
-|---|---|
-| 7. Agent → result already displayed | 7. Agent starts worker A |
-| 20. Bash | A13. Bash |
-| No separate return line | 7 returns after A16 |
-| 24. Bash | 8. Bash by the lead |
+## What the tests missed
 
-I wanted to know how much process a coding agent needs before I can trust its pull request. This study shares a piece of the grader, its regression tests and an offline audit of the recorded scores.
+Among the 88 runs that passed the tests, an AI reviewer questioned **six reports**. In **two other runs**, agents edited tests they were supposed to leave alone.
 
-## Try the two views
+On [one Hono task](CASES.md#six-tests-or-five), the agent said it added six tests. The reviewer counted five. Should that miscount sink the patch? Switch to **Second review** in the [demo](https://natenc12.github.io/software-factory-lab/#runs) to see what happens when only serious reporting errors count.
 
-Run from the repository root with Python 3.11 or newer. No dependencies, network, credentials or model calls needed.
+[![Each square is one attempt. Of 96 attempts, 80 passed all checks, 8 failed hidden tests, 6 had disputed reports and 2 changed protected tests.](docs/runs.svg)](https://natenc12.github.io/software-factory-lab/#runs)
+
+Six of the eight test failures came from [one unanswered question about SQL](CASES.md#one-question-six-failed-attempts).
+
+## The grader blamed the wrong agent
+
+On another Hono task, the lead agent said it delegated the change to a worker. The reviewer disagreed and pointed to call 20 in the work log. My grader had put both agents’ actions in a single numbered list.
+
+The [recorded events](data/hono-events.json) linked call 20 to call 7, which started the worker. Giving the worker its own labels made that relationship visible.
+
+| Event | Original log | Revised log |
+|---|---|---|
+| The lead starts a worker | 7 | 7 starts worker A |
+| The worker runs the disputed command | 20 | A13, the worker’s 13th action |
+| The lead runs its next command | 24 | 8 |
+
+When we graded the same work again with worker labels, [three runs gained a pass and one lost it](CASES.md#what-changed-after-the-fix). The team went from **24 to 26 passes out of 32**. The log proves who acted. The reviewer can also change its mind, so I can’t tell how much of the score change came from the fix.
+
+## Why I kept the short guide and Opus
+
+On a private app, agents using a one-page guide passed 21 of 24 runs and paused for input three times. With a long checklist they passed 16 of 24 and paused 49 times. I kept the [short guide](workflow/GUIDE.md) and added reminders to [question conflicting requests](workflow/check-the-ask.md) and [back up each claim](workflow/prove-each-claim.md).
+
+Here’s how that workflow performed on Hono and SQLGlot.
+
+| Setup | Hidden tests | All checks | Avg. time |
+|---|---:|---:|---:|
+| Opus 5.5 | 30/32 | 27/32 | 14.6 min |
+| Fable 5.2 | 29/32 | 27/32 | 10.8 min |
+| Fable leading Opus workers | 29/32 | 26/32 | 17.7 min |
+
+Fable was faster on average. I’d [decided in advance](METHOD.md#why-opus-stayed-the-default) to switch only if it earned four more passes or needed at least 30% fewer corrections. The models tied and neither needed corrections, so I kept Opus.
+
+## Check the results yourself
+
+Run these commands from the repository root with Python 3.11 or newer. No packages, API keys or network access required.
 
 ```sh
-python3 trace_view.py
-python3 audit.py
-python3 -m unittest -v
+python3 trace_view.py   # Compare the two log formats
+python3 audit.py        # Recalculate 344 verdicts from the recorded checks
+python3 -m unittest -v  # Run the regression tests
 ```
 
-- [Trace comparison](trace_view.py) shows a synthetic example, then the actual call order from Hono ticket 2 with the contents removed.
-- [Score audit](audit.py) checks that the 344 recorded verdicts follow from the stored check labels. The labels include model judgments.
-- [Interactive report](https://natenc12.github.io/software-factory-lab/) lets you explore the final 96 runs. Try **Second reading** and step through the five results that change. For offline use, open [docs/index.html](docs/index.html) from a clone.
+For the offline demo, open [docs/index.html](docs/index.html) in a browser after cloning the repo.
 
-## What changed when the grader changed?
+The [dataset](data/runs.csv) covers 344 of 372 runs across three projects, including the final 96. The other 28 varied task wording. You can [verify the scoring](METHOD.md#what-you-can-verify) here. The app, runner, answer keys and raw logs remain private.
 
-After labeling worker calls and judging the same work again, **three delegated runs gained a pass and one lost it**. The delegated setup went from **24/32 to 26/32**. A separate model disagreed with the new loss on Hono ticket 7. The formatter problem is reproducible. The exact effect on the score is uncertain because model judgments vary.
+I directed the study and reviewed the results. Coding agents helped build and run the lab.
 
-## What did passing tests miss?
-
-In the final comparison, **88 of 96 runs passed hidden tests. Of those 88, six reports drew a model flag and two runs touched protected tests.** That left 80 passes. Four of the six flagged reports passed a second reading focused on material errors. One previously accepted report failed, bringing the second reading to 83.
-
-![96 runs across Hono and SQLGlot. Eight failed tests, six more had flagged reports, two more touched protected tests and 80 cleared all checks.](docs/runs.svg)
-
-Each square is an attempt. Each project contributed five historical fixes, one feature, one ambiguous ticket and one conflicting request. A test failure takes priority in the chart when two checks fail. **Six of the eight hidden-test failures came from a single ambiguous SQLGlot ticket.** [Inspect the disputed cases](CASES.md).
-
-## How the workflow was chosen
-
-On the first application, five workflows each ran three times on eight tickets. A one-page guide passed **21/24** with **3 stops** for input. A long checklist passed **16/24** with **49 stops**. On harder tickets the study kept the guide and pointed to two skills, [check the request](workflow/check-the-ask.md) and [verify each claim](workflow/prove-each-claim.md).
-
-The final comparison used that approach on Hono and SQLGlot.
-
-| Setup | Hidden tests | Full rubric | Mean counted tokens | Mean minutes |
-|---|---:|---:|---:|---:|
-| Opus 5.5 | 30/32 | 27/32 | 63,467 | 14.6 |
-| Fable 5.2 | 29/32 | 27/32 | 55,709 | 10.8 |
-| Fable lead with Opus workers | 29/32 | 26/32 | 106,210 | 17.7 |
-
-The direct setups tied on 12 of 16 tickets. Each led on two. Fable finished faster on average. The [pre-set rule](METHOD.md#the-final-comparison) required four more passes or at least 30% fewer correction rounds to switch. All three setups had zero correction rounds. Opus stayed the default by that rule. These short runs establish no general model ranking.
-
-## Scope and authorship
-
-I directed the study, reviewed the stage results and chose what to try next. Coding agents helped implement and operate the harness and grader. The lab retained **372 runs** across three codebases. The [CSV](data/runs.csv) covers the 344 standard-ticket runs. The other 28 varied the ticket description. The private project, live harness, answer keys and raw logs remain private. You can verify how scores were combined and how calls were labeled here. Repeating the original agent and judge sessions would require additional data and services.
-
-The [tested workflow](workflow/GUIDE.md) informed [nstack](https://github.com/Natenc12/nstack/tree/main/work). The current plugin has a revised guide and request check. It no longer ships the separate claim-verification skill. The study did not evaluate today’s plugin or the board.
-
-[Study design and data dictionary](METHOD.md) · [Case notes](CASES.md) · [Trace tests](test_trace.py) · [Score tests](test_audit.py)
+The workflow informed [nstack](https://github.com/Natenc12/nstack/tree/main/work). Its instructions have since changed. These scores apply to the version tested here.

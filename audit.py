@@ -21,7 +21,7 @@ EXTRA = ("initial_claims", "second_claims", "second_verdict")
 
 
 def design():
-    """Each tuple identifies one retained run. Attempt 3 replaces two discarded attempts."""
+    """Yield one key per retained run. In two cases, attempt 3 replaces a discarded attempt 2."""
 
     def block(stage, projects, arms, tickets, repeats):
         for project, arm, ticket, attempt in product(projects, arms, tickets, repeats):
@@ -67,9 +67,7 @@ def validate(rows):
             raise ValueError(f"{key(r)} primary verdict mismatch")
         if r["stage"] == "4" and (not r["autonomy"] or score(r, "second_claims") != r["second_verdict"]):
             raise ValueError(f"{key(r)} second reading mismatch")
-        if not (
-            0 <= r["corrections"] <= r["stops"] and r["tokens"] > 0 and 0 < r["seconds"] < float("inf")
-        ):
+        if not (0 <= r["corrections"] <= r["stops"] and r["tokens"] > 0 and 0 < r["seconds"] < float("inf")):
             raise ValueError(f"{key(r)} invalid measurements")
 
 
@@ -90,58 +88,99 @@ def final(rows):
 
 
 def paired(runs):
-    """Use the ticket as the comparison unit. Attempt numbers have no cross-arm pairing."""
+    """Count passes by task. Attempt numbers are local to each setup."""
     groups = defaultdict(Counter)
     for r in runs:
         groups[(r["project"], r["ticket"])][r["arm"]] += score(r)
     return dict(sorted(groups.items()))
 
 
-def report(rows):
-    print(f"Checked {len(rows)} retained standard-ticket verdicts against their stored labels. All match.")
-    print("\nWorkflow comparison on the app     Passed   Mean tokens   Stops")
+PROJECTS = {"hono": "Hono", "sqlglot": "SQLGlot"}
+CHECKS = {"scope": "Protected test edited", "claims": "Report flagged", "autonomy": "Correction needed"}
+
+
+def show_workflows(rows):
+    print("\nPrivate app · 24 attempts per workflow")
+    print(f"{'Workflow':24} {'Passed':>7} {'Avg. tokens':>13} {'Stops for input':>16}")
     for arm, label in EARLY.items():
         group = [r for r in rows if r["stage"] in ("1", "1-confirm") and r["arm"] == arm]
-        print(
-            f"{label:32} {sum(map(score, group)):2}/{len(group)} {mean(r['tokens'] for r in group):13,.0f}"
-            f" {sum(r['stops'] for r in group):7}"
-        )
-    runs = final(rows)
-    print("\nHono + SQLGlot           Tests  Initial  Corrected  Second   Mean tokens  Minutes")
-    for arm, name in ARMS.items():
-        group = [r for r in runs if r["arm"] == arm]
-        counts = [sum(r["tests"] for r in group)]
-        counts.extend(
-            sum(score(r, field) for r in group) for field in ("initial_claims", "claims", "second_claims")
-        )
-        print(
-            f"{name:23} "
-            + "  ".join(f"{n:3}/{len(group)}" for n in counts)
-            + f" {mean(r['tokens'] for r in group):14,.0f} {mean(r['seconds'] for r in group) / 60:9.1f}"
-        )
-    print("\nFull rubric by ticket. Each column gives passes out of two.")
-    print("Ticket            Opus   Fable   Delegated")
-    counts = Counter()
-    for (project, ticket), c in paired(runs).items():
-        print(f"{project:8} T{ticket:<4} {c['P5P']:6} {c['P5PF']:7} {c['P6P']:9}")
-        counts["tie" if c["P5P"] == c["P5PF"] else "Opus" if c["P5P"] > c["P5PF"] else "Fable"] += 1
+        passed = f"{sum(map(score, group))}/{len(group)}"
+        tokens = mean(r["tokens"] for r in group)
+        stops = sum(r["stops"] for r in group)
+        print(f"{label:24} {passed:>7} {tokens:13,.0f} {stops:16}")
+
+
+def show_setups(runs):
+    print("\nHono and SQLGlot · 32 attempts per setup")
     print(
-        f"Direct setups: {counts['tie']} ties, Opus ahead on {counts['Opus']}, Fable ahead on {counts['Fable']}."
+        f"{'Setup':21} {'Tests':>5} {'Old log':>8} {'All checks':>11} {'Review':>7} {'Tokens':>10} {'Min':>6}"
     )
-    print("Correction rounds:", sum(r["corrections"] for r in runs))
-    print("Hidden failures:", dict(Counter((r["project"], r["ticket"]) for r in runs if not r["tests"])))
-    for field, name in (("initial_claims", "Worker attribution"), ("second_claims", "Severity check")):
-        pairs = (
-            [(score(r, field), score(r)) for r in runs]
-            if field == "initial_claims"
-            else [(score(r), score(r, field)) for r in runs]
-        )
-        print(f"{name}: {pairs.count((0, 1))} gained, {pairs.count((1, 0))} lost.")
-    print("\nPassed hidden tests but failed another check")
-    for r in runs:
-        if r["tests"] and not score(r):
-            print("  ", *key(r)[1:], " -> ", ", ".join(g for g in BUILD if not r[g]))
-    print(f"\n{sum(r['tests'] for r in runs)} passed tests. {sum(map(score, runs))} cleared all checks.")
+    for arm, label in ARMS.items():
+        group = [r for r in runs if r["arm"] == arm]
+        tests = sum(r["tests"] for r in group)
+        original = sum(score(r, "initial_claims") for r in group)
+        primary = sum(map(score, group))
+        reviewed = sum(score(r, "second_claims") for r in group)
+        tokens = mean(r["tokens"] for r in group)
+        minutes = mean(r["seconds"] for r in group) / 60
+        print(f"{label:21} {tests:5} {original:8} {primary:11} {reviewed:7} {tokens:10,.0f} {minutes:6.1f}")
+    print("Old log = before worker labels. Review = second review of report errors.")
+    print("Tokens and minutes are averages per run.")
+
+
+def show_tasks(runs):
+    print("\nAll checks · passes out of two attempts per task")
+    print(f"{'Project':10} {'Task':>4} {'Opus':>6} {'Fable':>7} {'Fable + Opus workers':>22}")
+    results = Counter()
+    for (project, ticket), passed in paired(runs).items():
+        opus, fable, team = passed["P5P"], passed["P5PF"], passed["P6P"]
+        print(f"{PROJECTS[project]:10} {ticket:4} {opus:6} {fable:7} {team:22}")
+        if opus == fable:
+            results["tie"] += 1
+        else:
+            results["Opus" if opus > fable else "Fable"] += 1
+    print(
+        f"Opus and Fable tied on {results['tie']} tasks. "
+        f"Opus led on {results['Opus']} and Fable on {results['Fable']}."
+    )
+    print(f"Correction rounds across all setups: {sum(r['corrections'] for r in runs)}")
+
+
+def show_disputes(runs):
+    print("\nRuns that passed hidden tests but failed another check")
+    print(f"{'Project':10} {'Task':>4} {'Attempt':>8}   {'Setup':22} Reason")
+    for run in sorted(runs, key=key):
+        if run["tests"] and not score(run):
+            reason = ", ".join(text for field, text in CHECKS.items() if not run[field])
+            project, setup = PROJECTS[run["project"]], ARMS[run["arm"]]
+            print(f"{project:10} {run['ticket']:4} {run['attempt']:8}   {setup:22} {reason}")
+
+    failures = Counter((r["project"], r["ticket"]) for r in runs if not r["tests"])
+    print("\nRuns that failed hidden tests")
+    for (project, task), count in sorted(failures.items()):
+        print(f"  {PROJECTS[project]} task {task} · {count} failed attempts")
+
+    print("\nChanges in verdicts")
+    for label, before, after in [
+        ("Adding worker labels", "initial_claims", "claims"),
+        ("Second review", "claims", "second_claims"),
+    ]:
+        changes = Counter((score(r, before), score(r, after)) for r in runs)
+        print(f"  {label} · {changes[0, 1]} gained a pass and {changes[1, 0]} lost one.")
+
+
+def report(rows):
+    runs = final(rows)
+    print(f"All {len(rows)} recorded verdicts match their stored checks.")
+    print(
+        f"Final {len(runs)} runs · {sum(r['tests'] for r in runs)} passed hidden tests, "
+        f"{sum(map(score, runs))} passed all checks, "
+        f"{sum(r['second_verdict'] for r in runs)} passed the second review."
+    )
+    show_workflows(rows)
+    show_setups(runs)
+    show_tasks(runs)
+    show_disputes(runs)
 
 
 if __name__ == "__main__":

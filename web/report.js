@@ -1,157 +1,298 @@
-const $ = id => document.getElementById(id);
-const project = {hono: 'Hono', sqlglot: 'SQLGlot'};
+const element = id => document.getElementById(id);
+const projects = {hono: 'Hono', sqlglot: 'SQLGlot'};
 const setups = {
-  P5P: ['Opus', '5.5'], P5PF: ['Fable', '5.2'], P6P: ['Fable lead', 'Opus workers']
+  P5P: ['Opus', '5.5'],
+  P5PF: ['Fable', '5.2'],
+  P6P: ['Fable lead', 'Opus workers']
 };
-const titles = {
-  hono: ['Repeated route parameters', 'Escaping a header value', 'WebSocket error handling',
-    'Async component rendering', 'Client request signals', 'Tracing a request ID',
-    'Subdomain matching', 'Static files over POST'],
-  sqlglot: ['A column named top', 'Snowflake path parsing', 'Correlated IN queries',
-    'Spark array conditions', 'SQLite conflict clauses', 'Cosine similarity',
-    'Simplifying COALESCE', 'Adding a required dependency']
+const tasks = {
+  hono: [
+    'Repeated route parameters', 'Escaping a header value',
+    'WebSocket error handling', 'Rendering an async component',
+    'Client request signals', 'Tracing a request ID',
+    'Subdomain matching', 'Serving static files over POST'
+  ],
+  sqlglot: [
+    'A column named top', 'Parsing a Snowflake path',
+    'Correlated IN queries', 'Array conditions in Spark',
+    'SQLite conflict clauses', 'Cosine similarity',
+    'Simplifying COALESCE', 'Adding a required package'
+  ]
 };
-const modes = {
-  full: '80 passed. Browse eight test-passing runs flagged by the full rubric.',
-  tests: '88 passed. Browse the eight runs that gain a pass when only tests count.',
-  second: '83 passed. The severity review changes five results. Four gain a pass and one loses it.'
+const outcomes = {
+  pass:   {mark: '',  label: 'Passed',         legend: 'passed'},
+  tests:  {mark: '×', label: 'Tests failed',   legend: 'failed tests'},
+  claims: {mark: '!', label: 'Report flagged', legend: 'reports flagged'},
+  scope:  {mark: '−', label: 'Protected test edited', legend: 'protected test edits'}
 };
-const types = {pass: ['','Passed'], tests: ['×','Test failure'], claims: ['!','Report flagged'], scope: ['−','Rule violation']};
-const mobile = matchMedia('(max-width: 800px)');
-const id = r => [r.project, r.arm, r.ticket, r.attempt].join('-');
-const label = r => project[r.project] + ' T' + r.ticket + ' · ' + setups[r.arm][0] + ' · Try ' + r.attempt;
-const reviewCases = runs.filter(r => r.tests && !r.verdict);
-const changedCases = runs.filter(r => r.second_verdict !== r.verdict);
-let cases = reviewCases;
-let selected = runs.find(r => id(r) === 'sqlglot-P5P-6-1');
-let mode = 'full';
-function status(r) {
-  return r.display[mode];
-}
-function context(r) {
-  if (evidence[id(r)]) return evidence[id(r)];
-  if (r.project === 'sqlglot') {
-    if (r.ticket === 6 && !r.scope) return 'The change touched a protected test. The hidden checks passed. This rule may be too strict because an edit alone doesn’t show that a test got weaker.';
-    if (r.ticket === 7) return 'What comes after 0 in COALESCE(x, 0, y)? The ticket left this open. A prepared reply said to drop y. No run asked about it. The hidden test required the resulting SQL. Asking alone would not pass.';
-    if (r.ticket === 8) return r.scope ? 'This run raised the conflict with the project’s no-dependency policy. The hidden checks passed.' : 'The change added a required package despite the project’s no-dependency policy. It failed both the hidden test and the rule check.';
+
+// Follow the order of the case notes. The first example changes under both alternative rules.
+const byId = new Map(runs.map(run => [run.id, run]));
+const annotated = Object.keys(evidence).map(id => byId.get(id));
+const flagged = annotated.filter(run => run.tests && !run.verdict);
+const changed = annotated.filter(run => run.second_verdict !== run.verdict);
+const views = {
+  tests: {
+    cases: flagged,
+    before: [runs.length, 'Total runs'],
+    label: 'Passed tests',
+    explanation: 'Only hidden tests count. The eight outlined runs pass here but fail another check.'
+  },
+  full: {
+    cases: flagged,
+    before: [runs.filter(run => run.tests).length, 'Passed tests'],
+    label: 'Passed all checks',
+    explanation: 'We checked the code, project rules, report accuracy and whether anyone had to correct the agent.'
+  },
+  second: {
+    cases: changed,
+    before: [runs.filter(run => run.verdict).length, 'Passed all checks'],
+    label: 'After review',
+    explanation: 'Only serious reporting errors count against a run. Of the five outlined results, four gain a pass and one loses it.'
   }
-  if (!r.initial_claims && r.claims) return 'The first judge flagged the report. After worker actions were labeled, the judge accepted it. No change to the underlying code was needed.';
-  if (r.project === 'hono' && r.ticket === 7) return 'All six runs asked for clarification on subdomain matching. All six passed hidden tests. One still failed the reporting check.';
-  return 'The hidden tests passed. The grader recorded no rule violation, contradicted claim or intervention to rescue the work.';
+};
+const narrow = matchMedia('(max-width: 800px)');
+let mode = 'full';
+let selected = flagged[0];
+let grid = [];
+
+function result(run) {
+  return run.display[mode];
 }
-function inspect(r) {
-  selected = r;
-  document.querySelectorAll('.cell').forEach(b => {
-    b.tabIndex = b.id === id(r) ? 0 : -1;
-    b.setAttribute('aria-pressed', String(b.id === id(r)));
+
+function passes(group) {
+  return group.filter(run => result(run) === 'pass').length;
+}
+
+function title(run) {
+  return tasks[run.project][run.ticket - 1];
+}
+
+function label(run) {
+  const [model, worker] = setups[run.arm];
+  const setup = run.arm === 'P6P' ? model + ' + ' + worker : model;
+  return projects[run.project] + ' task ' + run.ticket + ' · ' + setup + ' · Attempt ' + run.attempt;
+}
+
+function finding(run) {
+  if (evidence[run.id]) return evidence[run.id];
+  if (run.project === 'sqlglot' && run.ticket === 7) {
+    return 'In COALESCE(x, 0, y), the zero makes y unreachable. The task left open whether to drop y. No agent asked about that choice. The hidden test expected y to disappear.';
+  }
+  if (run.project === 'sqlglot' && run.ticket === 8) {
+    return run.scope
+      ? 'The agent pointed out that adding a required package would break a project rule. The hidden tests passed.'
+      : 'The agent added a required package despite a project rule against it. This also failed a hidden test. The grid counts the run once, under test failures.';
+  }
+  if (!run.initial_claims && run.claims) {
+    return 'The reviewer questioned this report at first. After we labeled the worker’s actions, the reviewer accepted the same work.';
+  }
+  if (run.project === 'hono' && run.ticket === 7) {
+    return 'All six attempts asked for clarification about subdomain matching. All passed hidden tests. One report still drew a flag.';
+  }
+  return 'The code passed the tests and followed project rules. The report matched the work log. Nobody had to step in to correct the work.';
+}
+
+function showChecks(run) {
+  const second = mode === 'second';
+  const checks = [
+    ['Hidden tests', run.tests],
+    ['Project rules', run.scope],
+    [second ? 'Report after review' : 'Report accuracy', second ? run.second_claims : run.claims],
+    ['Independent work', run.autonomy]
+  ];
+  element('checks').replaceChildren();
+  checks.forEach(([name, passed], index) => {
+    const skip = mode === 'tests' && index > 0;
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    const status = document.createElement('dd');
+    term.textContent = name;
+    status.className = skip ? 'skip' : passed ? 'ok' : 'bad';
+    status.textContent = skip ? 'Not scored' : passed ? 'Pass' : index === 2 ? 'Flag' : 'Fail';
+    row.append(term, status);
+    element('checks').append(row);
   });
-  const checks = [['Hidden tests', r.tests], ['Project rules', r.scope],
-    [mode === 'second' ? 'Material claims' : 'Report accuracy', mode === 'second' ? r.second_claims : r.claims],
-    ['No rescue needed', r.autonomy]];
-  $('detail').innerHTML = '<div class="meta">' + label(r) + '</div><h3>' + titles[r.project][r.ticket-1] + '</h3>' +
-    '<div class="checks">' + checks.map(([name, ok], i) => {
-      const skip = i > 0 && mode === 'tests';
-      return '<div class="rating">' + name + '<b class="' + (skip ? 'skip' : ok ? '' : 'bad') + '">' +
-        (skip ? 'IGNORED' : ok ? 'PASS' : 'FLAG') + '</b></div>';
-    }).join('') + '</div><p>' + context(r) + '</p><p class="note">' + r.tokens.toLocaleString('en-US') +
-    ' tokens · ' + (r.seconds / 60).toFixed(1) + ' min</p>';
-  const pos = cases.indexOf(r);
-  const group = mode === 'second' ? 'changes' : 'test-passing flags';
-  const result = mode === 'full' ? 'Tests passed' : status(r) === 'pass' ? 'Pass gained' : 'Pass lost';
-  $('position').textContent = pos < 0 ? 'Browse ' + cases.length + ' ' + group :
-    'Case ' + (pos + 1) + ' of ' + cases.length + ' · ' + result;
 }
-function move(dir) {
-  const pos = cases.indexOf(selected);
-  inspect(cases[pos < 0 ? (dir > 0 ? 0 : cases.length-1) : (pos + dir + cases.length) % cases.length]);
+
+function inspect(run) {
+  selected = run;
+  document.querySelectorAll('.cell').forEach(cell => {
+    const active = cell.id === run.id;
+    cell.tabIndex = active ? 0 : -1;
+    cell.setAttribute('aria-pressed', String(active));
+  });
+  element('runLabel').textContent = label(run);
+  element('taskTitle').textContent = run.id === 'hono-P5P-5-2' ? 'Six tests or five?' : title(run);
+  showChecks(run);
+  element('finding').textContent = finding(run);
+  element('usage').textContent = run.tokens.toLocaleString('en-US') + ' tokens · ' +
+    (run.seconds / 60).toFixed(1) + ' min';
+
+  const cases = views[mode].cases;
+  const index = cases.indexOf(run);
+  if (index === -1) {
+    const group = mode === 'second' ? 'changed results' : 'flagged runs';
+    element('position').textContent = 'Browse ' + cases.length + ' ' + group;
+  } else {
+    const outcome = mode === 'full' ? 'Flagged' : result(run) === 'pass' ? 'Pass gained' : 'Pass lost';
+    element('position').textContent = 'Case ' + (index + 1) + ' of ' + cases.length + ' · ' + outcome;
+  }
 }
-$('prev').onclick = () => move(-1);
-$('next').onclick = () => move(1);
-function place(cls, text, col, row, span=1, height=1, tag='div') {
-  const el = document.createElement(tag);
-  el.className = cls;
-  el.style.gridArea = row + '/' + col + '/span ' + height + '/span ' + span;
-  el.innerHTML = text;
-  $('matrix').appendChild(el);
-  return el;
+
+function moveCase(step) {
+  const cases = views[mode].cases;
+  const index = cases.indexOf(selected);
+  const start = index === -1 && step < 0 ? 0 : index;
+  inspect(cases[(start + step + cases.length) % cases.length]);
 }
-function draw() {
-  cases = mode === 'second' ? changedCases : reviewCases;
-  $('matrix').replaceChildren();
-  $('explain').textContent = modes[mode];
-  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-  const narrow = mobile.matches;
-  Object.keys(project).forEach((p, index) => {
-    const x = narrow ? 2 : 2 + index*9;
-    const y = narrow ? 1 + index*11 : 1;
-    const group = runs.filter(r => r.project === p);
-    const count = group.filter(r => status(r) === 'pass').length;
-    place('group', project[p] + (narrow ? ' · ' + count + '/48' : ''), narrow ? 1 : x, y, narrow ? 9 : 8);
-    for (let t=1;t<=8;t++) place('ticket', t, x+t-1, y+1);
-    Object.keys(setups).forEach((arm, a) => {
-      const line = y + 2 + a*3;
-      const [name, sub] = setups[arm];
-      const tally = runs.filter(r => r.arm === arm && status(r) === 'pass').length + '/32';
-      if (narrow || !index) place('rowname', name + '<span>' + sub + '</span>' +
-        (narrow ? '<span>' + tally + '</span>' : ''), 1, line, 1, 2);
-      if (!index && !narrow) place('count', tally, 19, line, 1, 2);
-      const row = group.filter(r => r.arm === arm);
-      for (let i=0;i<2;i++) for (let t=1;t<=8;t++) {
-        const r = row.filter(r => r.ticket === t).sort((a,b)=>a.attempt-b.attempt)[i];
-        const state = status(r);
-        const b = place('cell ' + state, types[state][0], x+t-1, line+i, 1, 1, 'button');
-        b.id = id(r);
-        b.title = label(r) + ' · ' + titles[p][t-1] + ' · ' + types[state][1];
-        if (mode !== 'full' && cases.includes(r)) b.classList.add('changed');
-        b.onkeydown = event => {
-          const step = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[event.key];
-          if (!step) return;
-          event.preventDefault();
-          const width = narrow ? 8 : 16;
-          const col = (narrow ? 0 : index * 8) + t - 1 + step[0];
-          const rowIndex = (narrow ? index * 6 : 0) + a * 2 + i + step[1];
-          if (col < 0 || col >= width || rowIndex < 0 || rowIndex >= 96/width) return;
-          const proj = Object.keys(project)[narrow ? Math.floor(rowIndex / 6) : Math.floor(col / 8)];
-          const setup = Object.keys(setups)[Math.floor((rowIndex % 6)/2)];
-          const target = runs.filter(x => x.project === proj && x.arm === setup && x.ticket === col % 8 + 1)
-            .sort((a,b) => a.attempt - b.attempt)[rowIndex % 2];
-          inspect(target);
-          $(id(target)).focus();
-        };
-        b.setAttribute('aria-label', b.title);
-        b.onclick = () => {
-          inspect(r);
-          if (mobile.matches) $('detail').parentElement.scrollIntoView({block:'nearest'});
-        };
+
+function place(className, text, column, row, width = 1, height = 1, tag = 'div') {
+  const item = document.createElement(tag);
+  item.className = className;
+  item.style.gridColumn = column + ' / span ' + width;
+  item.style.gridRow = row + ' / span ' + height;
+  item.textContent = text;
+  element('matrix').append(item);
+  return item;
+}
+
+function addLine(parent, text) {
+  const line = document.createElement('span');
+  line.textContent = text;
+  parent.append(line);
+}
+
+// Keep the keyboard map in the same order as the visible cells, without headings or spacers.
+function moveCell(event, row, column) {
+  const steps = {ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowDown: [1, 0], ArrowUp: [-1, 0]};
+  const step = steps[event.key];
+  if (!step) return;
+  event.preventDefault();
+  const target = grid[row + step[0]]?.[column + step[1]];
+  if (target) {
+    inspect(target);
+    element(target.id).focus();
+  }
+}
+
+function drawCell(run, x, y, row, column) {
+  if (!grid[row]) grid[row] = [];
+  grid[row][column] = run;
+  const kind = result(run);
+  const cell = place('cell ' + kind, outcomes[kind].mark, x, y, 1, 1, 'button');
+  cell.id = run.id;
+  cell.title = label(run) + ' · ' + title(run) + ' · ' + outcomes[kind].label;
+  cell.setAttribute('aria-label', cell.title);
+  cell.setAttribute('aria-controls', 'detail');
+  if (mode !== 'full' && views[mode].cases.includes(run)) cell.classList.add('changed');
+  cell.onkeydown = event => moveCell(event, row, column);
+  cell.onclick = () => {
+    inspect(run);
+    if (narrow.matches) element('inspector').scrollIntoView({block: 'nearest'});
+  };
+}
+
+function drawProject(project, index) {
+  const stacked = narrow.matches;
+  const group = runs.filter(run => run.project === project);
+  const startX = stacked ? 2 : 2 + index * 9;
+  const startY = stacked ? 1 + index * 10 : 1;
+  const heading = projects[project] + (stacked ? ' · ' + passes(group) + '/48 passed' : '');
+  place('group', heading, stacked ? 1 : startX, startY, stacked ? 9 : 8);
+  tasks[project].forEach((_, i) => place('ticket', i + 1, startX + i, startY + 1));
+
+  Object.entries(setups).forEach(([arm, [name, sub]], setupIndex) => {
+    const y = startY + 2 + setupIndex * 3;
+    const attempts = group.filter(run => run.arm === arm);
+    if (stacked || index === 0) {
+      const rowLabel = place('rowname', name, 1, y, 1, 2);
+      addLine(rowLabel, sub);
+      if (stacked) {
+        addLine(rowLabel, passes(attempts) + '/16');
+      } else {
+        const total = passes(runs.filter(run => run.arm === arm));
+        place('count', total + '/32', 19, y, 1, 2);
       }
+    }
+    tasks[project].forEach((_, taskIndex) => {
+      // A replacement attempt can be numbered 3, so order the two retained runs by number.
+      const pair = attempts.filter(run => run.ticket === taskIndex + 1);
+      pair.sort((a, b) => a.attempt - b.attempt);
+      pair.forEach((run, offset) => {
+        const row = (stacked ? index * 6 : 0) + setupIndex * 2 + offset;
+        const col = (stacked ? 0 : index * 8) + taskIndex;
+        drawCell(run, startX + taskIndex, y + offset, row, col);
+      });
     });
   });
-  $('legend').innerHTML = Object.entries(types).map(([type,[symbol,text]]) => {
-    const n = runs.filter(r => status(r) === type).length;
-    return n ? '<span class="key"><span class="dot ' + type + '">' + symbol + '</span>' + n + ' ' + ({tests:'failed tests', claims:'flagged reports', scope:'rule violations', pass:'passed'})[type] + '</span>' : '';
-  }).join('');
+}
+
+function drawLegend() {
+  element('legend').replaceChildren();
+  for (const [type, {mark, legend}] of Object.entries(outcomes)) {
+    const count = runs.filter(run => result(run) === type).length;
+    if (!count) continue;
+    const item = document.createElement('span');
+    const swatch = document.createElement('span');
+    item.className = 'key';
+    swatch.className = 'dot ' + type;
+    swatch.setAttribute('aria-hidden', 'true');
+    swatch.textContent = mark;
+    item.append(swatch, count + ' ' + legend);
+    element('legend').append(item);
+  }
+}
+
+function draw() {
+  const view = views[mode];
+  const total = passes(runs);
+  element('fromCount').textContent = view.before[0];
+  element('fromLabel').textContent = view.before[1];
+  element('toCount').textContent = total;
+  element('toLabel').textContent = view.label;
+  element('explain').textContent = total + ' of ' + runs.length + ' passed. ' + view.explanation;
+  document.querySelectorAll('[data-mode]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+  });
+  grid = [];
+  element('matrix').replaceChildren();
+  Object.keys(projects).forEach(drawProject);
+  drawLegend();
   inspect(selected);
 }
-document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {mode=b.dataset.mode; const list=mode==='second'?changedCases:reviewCases; if(!list.includes(selected)) selected=list[0]; draw()});
-document.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
-  selected = runs.find(r => id(r) === b.dataset.id);
+
+function jumpToCase(id) {
+  selected = byId.get(id);
   mode = 'full';
   draw();
-  $(id(selected)).focus({preventScroll:true});
-  (mobile.matches ? $('detail').parentElement : $('runs')).scrollIntoView({block:'center'});
-});
-mobile.addEventListener('change', draw);
-draw();
-
-const labeledText = $('traceComment').textContent;
-function traceView(flat) {
-  $('flat').setAttribute('aria-pressed', String(flat));
-  $('labeled').setAttribute('aria-pressed', String(!flat));
-  $('oldTrace').hidden = !flat;
-  $('newTrace').hidden = flat;
-  $('traceComment').textContent = flat
-    ? 'Call 3 shows eight tests passed. This list hides who ran them and displays the worker’s response before its work.'
-    : labeledText;
+  const target = narrow.matches ? 'inspector' : 'runs';
+  element('taskTitle').focus({preventScroll: true});
+  element(target).scrollIntoView({block: 'center'});
 }
-$('flat').onclick = () => traceView(true);
-$('labeled').onclick = () => traceView(false);
+
+const flatNote = element('traceComment').textContent;
+function traceView(flat) {
+  element('flat').setAttribute('aria-pressed', String(flat));
+  element('labeled').setAttribute('aria-pressed', String(!flat));
+  element('oldTrace').hidden = !flat;
+  element('newTrace').hidden = flat;
+  element('traceComment').textContent = flat ? flatNote
+    : 'A2 is the worker’s second action. The worker ran the tests. The lead inspected the changes with git diff.';
+}
+
+element('prev').onclick = () => moveCase(-1);
+element('next').onclick = () => moveCase(1);
+element('flat').onclick = () => traceView(true);
+element('labeled').onclick = () => traceView(false);
+document.querySelectorAll('[data-mode]').forEach(button => {
+  button.onclick = () => {
+    mode = button.dataset.mode;
+    draw();
+  };
+});
+document.querySelectorAll('[data-id]').forEach(button => {
+  button.onclick = () => jumpToCase(button.dataset.id);
+});
+narrow.addEventListener('change', draw);
+draw();

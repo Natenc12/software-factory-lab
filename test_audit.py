@@ -1,7 +1,9 @@
+import json
 import unittest
 from collections import Counter
 
 from audit import ROOT, final, read, score, validate
+from build import prepare
 from trace_view import tool_calls
 
 
@@ -63,14 +65,27 @@ class Benchmark(unittest.TestCase):
         self.assertEqual(sum(r["initial_claims"] != r["claims"] for r in self.runs), 5)
 
     def test_display_matches_all_scores(self):
-        import json
-
-        import build
-
         evidence = json.loads((ROOT / "web/cases.json").read_text(encoding="utf-8"))
-        data = build.prepare(self.runs, evidence)
+        data = prepare(self.runs, evidence)
         for mode, total in (("tests", 88), ("full", 80), ("second", 83)):
             self.assertEqual(sum(r["display"][mode] == "pass" for r in data), total)
         for bad in ({}, {**evidence, "missing-id": "no such run"}):
             with self.assertRaisesRegex(ValueError, "descriptions"):
-                build.prepare(self.runs, bad)
+                prepare(self.runs, bad)
+
+    def test_every_guided_case_needs_an_explanation(self):
+        evidence = json.loads((ROOT / "web/cases.json").read_text(encoding="utf-8"))
+        for case in prepare(self.runs, evidence):
+            flagged = case["tests"] and not case["verdict"]
+            changed = case["second_verdict"] != case["verdict"]
+            if not (flagged or changed):
+                continue
+            case_id = case["id"]
+            with self.subTest(case=case_id):
+                self.assertTrue(evidence.get(case_id, "").strip(), "Missing case explanation")
+                missing = evidence.copy()
+                del missing[case_id]
+                with self.assertRaisesRegex(ValueError, "descriptions"):
+                    prepare(self.runs, missing)
+                with self.assertRaisesRegex(ValueError, "descriptions"):
+                    prepare(self.runs, {**evidence, case_id: "  "})

@@ -22,6 +22,7 @@ def display(r, mode):
 
 
 def prepare(runs, evidence):
+    """Pair each run with its outcome in each of the three views."""
     cases = set()
     changed = set()
     data = []
@@ -39,9 +40,12 @@ def prepare(runs, evidence):
     ids = {r["id"] for r in data}
     if len(ids) != 96 or len(cases) != 8 or len(changed) != 5:
         raise ValueError("Unexpected run count or tour length")
-    if not set(evidence) <= ids or not changed <= set(evidence):
-        raise ValueError("Case descriptions do not match run IDs")
-    return sorted(data, key=lambda r: (r["id"] != "sqlglot-P5P-6-1", r["id"]))
+    guided = cases | changed
+    if not guided <= evidence.keys() <= ids:
+        raise ValueError("Case descriptions do not match the guided runs")
+    if any(not isinstance(note, str) or not note.strip() for note in evidence.values()):
+        raise ValueError("Case descriptions cannot be blank")
+    return data
 
 
 def inline(obj):
@@ -57,7 +61,7 @@ def report(runs):
     for arm, label in ARMS.items():
         group = [r for r in runs if r["arm"] == arm]
         table.append(
-            f"<tr><td>{label}</td><td>{sum(map(score, group))}</td>"
+            f'<tr><th scope="row">{label}</th><td>{sum(map(score, group))}/32</td>'
             f"<td>{mean(r['tokens'] for r in group):,.0f}</td>"
             f"<td>{mean(r['seconds'] for r in group) / 60:.1f}</td></tr>"
         )
@@ -79,7 +83,7 @@ def figure(runs):
     symbols = {"pass": "", "tests": "×", "claims": "!", "scope": "−"}
     marks = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 475" width="1080" height="475">',
-        "<title>96 runs on Hono and SQLGlot, grouped by setup and ticket</title>",
+        "<title>96 runs on Hono and SQLGlot, grouped by setup and task</title>",
         '<rect width="1080" height="475" rx="18" fill="#162a26"/>',
     ]
 
@@ -94,8 +98,8 @@ def figure(runs):
         if symbols[kind]:
             text(x + 16, y + 23, symbols[kind], 22, "#162a26", "middle", 700)
 
-    text(38, 54, "What the hidden tests missed", 32, weight=700)
-    text(1040, 52, "16 tickets   /   3 setups   /   2 attempts", 18, "#c8ded3", "end")
+    text(38, 54, "How the 96 runs scored", 32, weight=700)
+    text(1040, 52, "16 tasks   ×   3 setups   ×   2 attempts", 20, "#c8ded3", "end")
     for x, title in [(240, "Hono"), (590, "SQLGlot")]:
         text(x + 156, 103, title, 22, anchor="middle", weight=700)
         for t in range(8):
@@ -105,7 +109,7 @@ def figure(runs):
     for i, arm in enumerate(ARMS):
         y = 146 + 87 * i
         group = [r for r in runs if r["arm"] == arm]
-        text(38, y + 31, ["Opus", "Fable", "Fable lead"][i], 23, weight=700)
+        text(38, y + 31, ["Opus", "Fable", "Fable lead"][i], 24, weight=700)
         text(38, y + 55, ["5.5", "5.2", "Opus workers"][i], 17, "#c8ded3")
         text(1040, y + 43, f"{sum(map(score, group))} / 32", 23, anchor="end")
         for r in group:
@@ -114,7 +118,9 @@ def figure(runs):
             counts[kind] += 1
             tile(x + (r["ticket"] - 1) * 40, y + 38 * (r["attempt"] != 1), kind)
     for (kind, total), x, desc in zip(
-        counts.items(), [38, 256, 520, 790], ["passed", "failed tests", "flagged reports", "test edits"]
+        counts.items(),
+        [38, 247, 485, 765],
+        ["passed all", "failed tests", "reports flagged", "protected test edits"],
     ):
         tile(x, 418, kind)
         text(x + 43, 441, f"{total} {desc}", 20)

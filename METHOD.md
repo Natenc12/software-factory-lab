@@ -1,79 +1,151 @@
-# Study design
+# How I evaluated coding agents
 
-In November 2026 I wanted to know how much process a coding agent needed before I could rely on its pull request. I reviewed the stage results and chose which comparisons to run next. Coding agents helped build and operate the harness and grader. Model judges supplied some of the labels. The counts below use the corrected grading.
+[Main findings](README.md) · [Interactive report](https://natenc12.github.io/software-factory-lab/) · [Disputed cases](CASES.md) · [CSV guide](#reading-the-csv)
 
-## How a ticket moved through the lab
+How much guidance does a coding agent need? When it says a patch is ready, what evidence should I trust? I ran this study in November 2026 to answer those questions.
 
-1. **Freeze the comparison.** Save starting commits, tickets, answer keys, allowed edits, workflow instructions, planned attempts and decision rules. The first project was a private application. The final two were practice copies of Hono (TypeScript) and SQLGlot (Python).
-2. **Run in isolation.** Start a fresh checkout with a fixed base, its own scratch space and a clean Claude Code session. Provide the ticket and the assigned workflow. Keep reference patches, hidden tests, other runs and grading scripts outside the agent’s workspace.
-3. **Control interventions.** A separate model selected a reply from a prepared sheet when the agent stopped for input. A request to resolve a genuinely open question could be legitimate. A reply that rescued the agent from an avoidable mistake counted against it.
-4. **Grade independently.** Run hidden checks, check the diff against the ticket’s rules and compare the report with the transcript and script results. A model judges reporting accuracy. Separate quality and design ratings were diagnostic.
-5. **Keep both readings.** Preserve the original summaries when a grader issue appears. Rejudge on copies and compare changed verdicts. A model can disagree with itself.
+A **task** is a request to change or review code. A **run** is one attempt at a task. The [public dataset](data/runs.csv) includes 344 runs with standard task descriptions. Another 28 tested different wording, for 372 runs in all.
 
-The study used Claude Code 2.1.330 at medium effort. The final comparison used Fable 5.2 as the primary report judge, including on its own model family. An Opus judgment served as a cross-check. This is a possible source of bias.
+## What counted as a pass?
 
-## Which runs are here?
+A coding task had to pass all four checks.
 
-| Stage | New retained runs | Comparison |
-|---|---:|---|
-| 1 | 48 | Six workflows on the original eight tickets |
-| 1-confirm | 80 | Two extra attempts each for five workflows |
-| 2 | 88 | Five additions to the short guide and extra control runs on new tickets |
-| 2b | 32 | Resolve a tie between the project map, explicit skill instructions and both together |
-| 4 | 96 | Compare builders on Hono and SQLGlot |
-| **Total** | **344** | Standard ticket format only |
+| Check | What counted |
+|---|---|
+| Hidden tests | The code passed tests the agent couldn’t see. |
+| Project rules | A script found no forbidden changes, such as edits to a protected test. |
+| Report accuracy | An AI reviewer compared the report with the work log and test results. It found no contradiction. |
+| Independent work | The agent finished without someone correcting an avoidable mistake. It could ask for clarification. |
 
-The stage identifiers follow the original lab. Reused controls occur only once in the CSV. An additional 28 retained attempts varied the ticket description, for 372 retained runs in all. Two discarded attempts were replaced after the isolation scan fired. The replacements are attempt 3 for app P5PA T10 and Hono P6P T7. [The schedule](audit.py) identifies every retained run by stage, project, workflow, ticket and attempt.
-
-On the app, the original ticket set included a review task (T8). Its score requires finding all planted bugs, no false blocking alarm and an accurate report. For implementation tickets all four checks must pass. Cross-workflow comparisons use matched tickets. Pooling all stages would compare different tasks, models and repetition counts.
+One task on the private app asked for a code review. The agent had to find every planted bug, avoid reporting a false blocking issue and give an accurate report. Separate ratings for quality and design didn’t affect the verdict.
 
 ## The final comparison
 
-The 16 tickets each had two retained attempts per setup. The two direct setups used the [same guide](workflow/GUIDE.md) and could invoke helpers. The [lead instructions](workflow/delegation.md) required a Fable lead to delegate implementation to [Opus workers](workflow/worker.md). These are snapshots of the instructions, with skill files flattened for reading.
+**16 tasks × 3 setups × 2 attempts = 96 runs.** Hono (TypeScript) and SQLGlot (Python) each contributed five past fixes, one feature, one deliberately open question and one request that conflicted with a project rule.
 
-The archived plan was committed on 2026-11-23 at 22:01:55 UTC. The earliest recorded start among the 97 final attempts was 22:02:30 UTC. Both timestamps come from the private archive.
-
-The rule for switching from Opus to Fable required a gain of at least one pass per eight tickets or at least 30% fewer correction rounds. Each ticket had equal weight across the two projects. With two attempts per ticket, the pass threshold corresponds to four additional passes out of 32. Neither direct setup had a correction round to cut. Delegation was exploratory.
-
-| Full rubric | Hono | SQLGlot | Pooled |
+| Setup | Hono | SQLGlot | Passed all checks |
 |---|---:|---:|---:|
-| Opus | 15/16 | 12/16 | 27/32 |
-| Fable | 15/16 | 12/16 | 27/32 |
-| Fable lead with Opus workers | 14/16 | 12/16 | 26/32 |
+| Opus 5.5 | 15/16 | 12/16 | 27/32 |
+| Fable 5.2 | 15/16 | 12/16 | 27/32 |
+| Fable leading Opus workers | 14/16 | 12/16 | 26/32 |
 
-### Two different ways of revisiting a verdict
+Opus and Fable used the [same guide](workflow/GUIDE.md) and could call helpers. Opus did so in three runs and Fable in none. In the team setup, the [Fable lead](workflow/delegation.md) had to delegate implementation to [Opus workers](workflow/worker.md).
 
-**Worker attribution.** The initial formatter mixed lead and worker actions. The lab rejudged the runs that had started workers. That included three direct Opus runs and 33 delegated attempts, one of which was discarded. No direct Fable run had started a worker. Among retained runs, five report labels changed. Four overall verdicts changed. [See the case notes](CASES.md#which-agent-made-the-change).
+### Why Opus stayed the default
 
-**Severity.** The second reading uses two report judgments and a severity review. Either judge can surface a material issue. A rescue requires agreement from two reply judges. There were no rescues in the final round. Four passes were gained and one was lost under that reading, yielding 83/96. This sensitivity analysis did not decide the winner.
+I set the rule before the comparison. To replace Opus, Fable needed **four more passes out of 32** or **at least 30% fewer correction rounds**. A correction round meant an owner reply sent the work back.
 
-## [CSV](data/runs.csv) dictionary
+Both models passed 27 runs and needed zero corrections. Fable finished faster on average, but speed wasn’t part of the rule. The team setup was exploratory.
 
-Boolean columns use 1 for pass and 0 for failure. Empty means the field is inapplicable or outside this export.
+Each task carried equal weight. I compared how many of the two attempts each model passed on that task. Opus and Fable tied on 12 tasks and each led on two.
 
-| Columns | Meaning |
+### Why the scores changed
+
+| Question | What changed | Effect |
+|---|---|---|
+| [Who performed the action?](CASES.md#what-changed-after-the-fix) | We labeled worker actions and graded the same work again. | Three team runs gained a pass and one lost it. The team went from **24 to 26 out of 32**. |
+| [How serious was the error?](CASES.md#the-eight-cases-beyond-the-tests) | A second review considered issues from two readings of each report. Only serious errors counted. | Four runs gained a pass and one lost it. The total went from **80 to 83 out of 96**. |
+
+**All checks** uses the worker labels and the original standard for accuracy. This score determined the decision. **Second review** also requires two reviewers to agree that an owner’s reply rescued the work. No final run needed a rescue under either rule.
+
+## How I ran the study
+
+1. **Set the conditions.** Record the starting code, tasks, answer keys, allowed edits, instructions and decision rules before each comparison.
+2. **Start fresh.** Give each attempt its own checkout, scratch space and Claude Code session. Keep reference patches, hidden tests, other runs and grading scripts out of reach.
+3. **Handle questions consistently.** When the agent asks for input, a model acting as the owner selects a prepared reply. Record each stop and any correction.
+4. **Preserve the evidence.** Keep the original scores and logs. Regrade copies when investigating a disputed judgment.
+
+I used Claude Code 2.1.330 at medium effort. Fable 5.2 reviewed the final reports, including those from its own model family. That could bias the results. Opus supplied a separate cross-check.
+
+<details>
+<summary>Timing, replacement attempts and regrading</summary>
+
+The private archive dates the final plan to November 23, 2026 at 22:01:55 UTC. The first of 97 attempts started at 22:02:30 UTC. One triggered an isolation check and was replaced. That left 96 runs.
+
+Across the whole study, two attempts triggered isolation checks. In each case, attempt 3 replaced attempt 2. These are task 10 on the private app with `P5PA` and Hono task 7 with `P6P`.
+
+We regraded all 36 final attempts that used workers, including the discarded attempt. Five report judgments changed among the runs we kept. One run still failed a project rule, so four overall verdicts changed.
+
+</details>
+
+## Reading the CSV
+
+| Stage | Rows | What I compared |
+|---|---:|---|
+| `1` | 48 | Six workflows on eight tasks in a private app |
+| `1-confirm` | 80 | Two more attempts per task for five workflows |
+| `2` | 88 | Five additions to the short guide, plus extra runs with the guide alone |
+| `2b` | 32 | A project map, reminders to use specific skills, or both |
+| `4` | 96 | Three setups on Hono and SQLGlot |
+| **Total** | **344** | **Standard task descriptions** |
+
+The numbers follow the original stages. Reused control runs appear once. The tasks and number of attempts vary by stage, so a single pass rate across all 344 rows would be misleading.
+
+Together, `stage`, `project`, `arm`, `ticket` and `attempt` identify a run. The `arm` column names the setup. Each project numbers its own tasks in `ticket`.
+
+For checks, `1` means pass and `0` means fail. A blank means the field doesn’t apply or wasn’t included.
+
+| Column | What it records |
 |---|---|
-| stage, project, ticket, arm, attempt | Composite run key. Ticket numbers are local to each project. |
-| tests, scope | Hidden checks pass and no ticket rule trips, respectively. Scripted. |
-| claims | Primary judge found no contradicted claim. |
-| autonomy | No rescue reply sent. Ordinary clarification is allowed. |
-| bugs, alarms | Review only. All planted bugs found and no false blocking alarm. |
-| verdict | Recorded pass after corrections. Recomputed independently from the applicable checks. |
-| initial_claims | Final comparison before worker labels were added. The other three primary checks were unchanged. |
-| second_claims, second_verdict | Final comparison only. No material false claim and overall result under the second reading. |
-| tokens, seconds | Input, output and cache-write tokens combined, and wall-clock duration. Excludes cache reads and judge overhead. |
-| stops, corrections | Requests for input and replies that sent the work back. A correction can occur without a rescue. |
+| `tests` | The hidden tests passed. |
+| `scope` | The patch followed project rules. |
+| `claims` | The reviewer found no contradiction in the report. |
+| `autonomy` | No owner reply rescued the work. |
+| `bugs`, `alarms` | On the review task, the agent found all planted bugs and raised no false blocking alarms. |
+| `verdict` | Overall result after correcting worker labels. |
+| `initial_claims` | Report check before worker labels. The other three checks stayed the same. |
+| `second_claims`, `second_verdict` | Report check and overall result under the second review. |
+| `tokens` | Input, output and cache writes. Excludes cache reads and grading. |
+| `seconds` | Elapsed time for the run. |
+| `stops`, `corrections` | Requests for input and replies that sent the work back. A run can stop multiple times. |
 
-**Workflow IDs.** P0 received only the standard ticket. P1 added a short guide. P1R added a fresh reviewer. P2 used a long checklist, P3 a contract-first process and P4 a role-based team. P1T, P1L and P1A added tests first, small commits and a project map respectively. P5 made six skills available. P5P explicitly pointed to two skills. P5PA also included the map. P5PF used the P5P method on Fable. P6P required delegation.
+Only the final comparison includes `initial_claims`, `second_claims` and `second_verdict`.
 
-## Reproduction boundary
+<details>
+<summary>Look up a workflow code</summary>
 
-The CSV is a projection of the original summary files, restricted to standard tickets and retained attempts. The first four stages use the final rejudged summaries. The last uses corrected stage 4 with the initial claim check joined by project and run ID. The app name is generalized. The archive records the setup and the grader outcomes. The report’s case descriptions paraphrase selected judge findings and stage notes.
+| Code | Workflow |
+|---|---|
+| `P0` | Task alone |
+| `P1` | Short guide |
+| `P1R` | Short guide with a fresh reviewer |
+| `P2` | Long checklist |
+| `P3` | Write the contract first |
+| `P4` | Team with assigned roles |
+| `P1T` | Short guide with tests first |
+| `P1L` | Short guide with small commits |
+| `P1A` | Short guide with a project map |
+| `P5` | Short guide with six available skills |
+| `P5P` | Guide naming two skills. Opus in the final comparison. |
+| `P5PA` | P5P with a project map |
+| `P5PF` | P5P with Fable |
+| `P6P` | Fable lead with Opus workers |
 
-Run `python3 audit.py` to recompute the totals from those labels. Run `python3 build.py` to rebuild the offline page and figure or `python3 build.py --check` to detect stale outputs. The public formatter adapts the original grader. It shows the historical flat and labeled numbering schemes on one synthetic transcript and a content-free Hono event sequence. For the synthetic example, both renderings were compared directly with their archived implementations. The public version rejects missing or malformed input, indents nested workers and preserves the end of a long trace with an explicit omission marker. Historical scores still use the original grader.
+</details>
 
-As a separate check on the original logs, all 96 retained final transcripts parsed without an unreadable JSON line. The corrected tool lists were identical with the original 60,000-character cap and with an effectively unlimited cap. The longest rendered list had 27,381 characters. This checks the overall list limit only. Individual tool arguments and outputs were still summarized. Raw records are private, so this check is reported here and cannot be independently repeated from the CSV alone.
+## What you can verify
 
-The analysis cannot independently replay the original patches, model calls or judge decisions.
+Run these commands from the repository root with Python 3.11 or newer.
 
-Repeated attempts on a handful of tickets are correlated. Public fixes may have appeared in training data. The protected-test rule can reject legitimate changes. Neither a pass nor a failure establishes production safety. I would test longer work and have maintainers independently review disputed cases before generalizing.
+| Command | What it does |
+|---|---|
+| `python3 audit.py` | Checks the schedule and recalculates verdicts from stored checks. |
+| `python3 trace_view.py` | Shows both log formats on a fictional example and a real sequence of calls with the contents removed. |
+| `python3 -m unittest -v` | Tests scoring, report explanations and log formatting. |
+| `python3 build.py --check` | Compares the published files with a fresh build in memory. |
+| `python3 build.py` | Rebuilds the report and chart in `docs/`. |
+
+<details>
+<summary>How I prepared the public data and checked the formatter</summary>
+
+The CSV uses the final reviews for the first four stages. For stage 4 I matched the original report check to the corrected results by project and run ID. I replaced the private app’s name with `app`. The case notes summarize selected judgments and study records.
+
+I compared both formats of the fictional example with the archived implementations. The public formatter also checks for missing or malformed input, indents nested workers and marks omissions in long logs. The historical scores came from the original grader.
+
+All 96 final logs parsed successfully. Removing the original 60,000-character limit didn’t change any list of actions. The longest list had 27,381 characters. Individual inputs and outputs were still summarized. This check used private logs.
+
+</details>
+
+The public data lets you recalculate scores. Replaying the original patches and model judgments requires private inputs.
+
+The study covered short tasks with repeated attempts. Public fixes may have appeared in training data. A protected test edit can be legitimate. I’d want longer tasks and independent reviews from maintainers before using these results to predict which patches they’d merge.

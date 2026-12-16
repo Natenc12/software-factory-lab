@@ -66,7 +66,9 @@ def call_gist(c: dict, results: dict, with_result: bool = True) -> str:
     elif name in ("Glob", "Grep"):
         gist = f"{inp.get('pattern', '')} {inp.get('path', '')}".strip()
     elif name in ("Task", "Agent"):
-        gist = f"{inp.get('subagent_type', '')} {inp.get('description', '')}: {str(inp.get('prompt', ''))[:150]}"
+        gist = (
+            f"{inp.get('subagent_type', '')} {inp.get('description', '')}: {str(inp.get('prompt', ''))[:150]}"
+        )
     else:
         gist = json.dumps(inp)[:200]
     return f"{name}: {' '.join(gist.split())}" + (result_tail(c.get("id"), results) if with_result else "")
@@ -93,12 +95,11 @@ def tool_calls(hdir: Path, limit: int = 60000, *, flat=False) -> str:
 
 
 def render(records, limit=60000, *, flat=False) -> str:
-    """One line per tool call, in order: tool, the gist of its input, and the tail of its result.
+    """Render calls in order, with optional worker labels.
 
-    The developer's own calls are numbered 1, 2, 3, ... . A call made inside a worker (a subagent; its
-    transcript record has `parent_tool_use_id` set to the Agent or Task call that started the worker) is
-    labelled with the worker's letter instead (A1, A2, ...), indented, and a header says which call started
-    each worker. Without workers the list is exactly as before.
+    A parent_tool_use_id links a worker action to the call that launched it.
+    Keep each worker’s numbering separate and indent nested workers.
+    The flat view reproduces the original list for comparison.
     """
     results, events = {}, []  # events: ("call", block, parent) or ("result", tool-use id)
     for rec in records:
@@ -201,20 +202,25 @@ def projected_calls():
     return render(records, flat=True), render(records)
 
 
-if __name__ == "__main__":
-    print("Synthetic example · flat list")
+def demo():
+    print("Example 1 · Who ran the tests? (fictional log)")
+    print("\nFlat list")
     print(tool_calls(ROOT / "examples", flat=True))
-    print("\nSynthetic example · separate worker labels")
-    print(tool_calls(ROOT / "examples"))
+    print("\nWorker labels")
+    labeled = tool_calls(ROOT / "examples")
+    print(labeled.split("\n\n")[-1])
+    print("\nA2 is the worker’s second action. The lead inspected the changes with git diff.")
+
     before, after = projected_calls()
-    print("\nHono T2 · attempt 1 · recorded event structure, content omitted")
-    print("Flat view")
+    print("\nExample 2 · Hono task 2, attempt 1 (recorded order, contents removed)")
+    print("\nFlat list · selected calls")
     print("\n".join(line for line in before.splitlines() if line.startswith(("7.", "20.", "24."))))
-    print("Worker labels")
-    print(
-        "\n".join(
-            line
-            for line in after.splitlines()
-            if line.startswith(("- Worker", "7.", "   A13.", "7 returned", "8."))
-        )
-    )
+    print("\nWorker labels · same calls and the worker’s return")
+    for line in after.splitlines():
+        if line.startswith(("7.", "   A13.", "7 returned", "8.")):
+            print(line)
+    print("\nCall 7 started worker A. Call 20 belonged to that worker, so it appears as A13.")
+
+
+if __name__ == "__main__":
+    demo()

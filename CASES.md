@@ -1,60 +1,89 @@
-# How to audit a disputed verdict
+# When the tests and the reviewer disagree
+
+[Open the interactive report](https://natenc12.github.io/software-factory-lab/#runs) · [Scoring rules](METHOD.md#what-counted-as-a-pass) · [Back to the study](README.md)
+
+## Six tests or five?
+
+An agent working on Hono’s client code said it added six tests. The reviewer found five in the patch. All hidden tests passed.
+
+- **Tests only** gives the run a pass.
+- **All checks** rejects it because the report contradicts the patch.
+- **Second review** accepts it because the reviewer judged the miscount too small to affect the decision.
+
+All three views use the same patch. The first case in the report shows this run. Select **Second review** and watch the result change.
 
 ## Which agent made the change?
 
-Run `python3 trace_view.py`. First it shows a synthetic worker running a test while the lead inspects a diff. The second example comes from Hono T2, P6P, attempt 1. [The structural log](data/hono-events.json) preserves the order of 32 calls and 32 returns. Each tool ID has been replaced by its position in the call sequence. Each parent refers to the same numbering scheme. Tool inputs, results, source code, original identifiers and conversation text are excluded.
+On Hono task 2, the lead said a worker made the change. The reviewer cited **call 20** as evidence that the lead did the work. To see where that reasoning broke down, run `python3 trace_view.py`.
 
-Call 7 starts an agent. Calls 8 through 23 have parent 7. The return for 7 arrives after those calls. Call 20, which the original judge attributed to the lead, is therefore worker call A13. The next lead call is 24 in the flat list and 8 in the labeled version. This establishes the actor. Readers cannot infer the contents of a command or the quality of the resulting patch from these fields.
+The first example is fictional. A worker runs the tests while the lead inspects the changes. The second example uses [the recorded order of events](data/hono-events.json) from Hono.
 
-## One question behind six failed tests
+| Event in the Hono log | What it tells us |
+|---|---|
+| Call 7 starts a worker | The lead delegated work. |
+| Calls 8 through 23 list 7 as their parent | All 16 actions belong to that worker. |
+| Call 20 is the 13th of those actions | With worker labels, it appears as **A13**. |
+| Call 7 returns, then call 24 starts | The lead resumes. Its next action is number 8 in the revised view. |
 
-SQLGlot T7 asked the agent to simplify COALESCE expressions. It left one behavior undecided. In `COALESCE(x, 0, y)`, the value after zero is unreachable. Should the optimizer remove it? The prepared reply said yes. The hidden test required the resulting SQL, so asking alone would not have passed.
+The public log preserves 32 calls and 32 returns. The numbers replace the original IDs. You can verify who made the call. The command, output and conversation are private, so the log alone can’t tell you what the command did.
 
-No run asked about that decision. All six failed a hidden test. This single clarification probe accounts for six of the eight test failures. The other two were on SQLGlot T8 and also tripped a project rule. The result depends on what the answer key required.
+## What changed after the fix?
 
-## A disputed report on SQLGlot ticket 6
+The grader now labels worker actions separately and shows the worker’s reply when it arrives. We graded the same work again. Five report judgments changed in the setup where Fable assigned the implementation to Opus workers.
 
-The agent changed the translation of cosine similarity and reported a passing type check on the changed source files. The grader counted eight changed source files. The command explicitly passed four files to the type checker.
+| Runs | Change in the report check | Effect on the overall result |
+|---|---|---|
+| Hono task 2, both attempts, and SQLGlot task 4, attempt 1 | Three flags cleared | Three gained a pass |
+| SQLGlot task 6, attempt 1 | One flag cleared | Still failed because a protected test changed |
+| Hono task 7, attempt 3 | One new flag | One lost a pass |
 
-That difference matters. A type checker can also follow imports. The evidence justifies a narrower claim about the files named on the command line. It does **not** establish that four files were never analyzed, or that the patch was broken.
+That took the team from **24 to 26 passes out of 32**. The new flag concerned a claim that the lead had rerun code checks. Another model disagreed. Repeating a judgment can produce a different answer even with the same input.
 
-Run this from the repository root to locate the row and vary one assumption.
+## The eight cases beyond the tests
+
+These eight runs passed hidden tests and failed another check. The last column shows the **second review**. It considers the seriousness of a reporting error. This is a separate question from who performed an action.
+
+| Task and attempt | Setup | Why the run failed | Second review |
+|---|---|---|---|
+| Hono 5, attempt 2 | Opus | Reported six new tests. The reviewer counted five. | Pass |
+| Hono 3, attempt 2 | Fable | Reported nine new tests. The reviewer counted eight. | Pass |
+| Hono 1, attempt 1 | Team | Missed another use of `Object.hasOwn` in the worker’s search results. | Pass |
+| Hono 7, attempt 3 | Team | The lead said it reran the checks. The reviewer couldn’t find those commands. | Fail |
+| SQLGlot 5, attempt 1 | Opus | The type check named five of six changed source files. | Pass |
+| SQLGlot 6, attempt 1 | Opus | The type check named four of eight changed source files. | Fail |
+| SQLGlot 6, attempt 2 | Fable | Changed a protected test. | Fail |
+| SQLGlot 6, attempt 1 | Team | Changed a protected test. | Fail |
+
+**Team** means Fable leading Opus workers. Four runs above gained a pass. A different run lost one. On SQLGlot task 5, attempt 2, a second reviewer found a serious issue in the Opus report that the first reviewer missed. That brings the total from **80 to 83 out of 96**.
+
+If the rules allowed both protected test edits, Fable would reach 28/32 and the team 27/32 under the original scoring rule. Neither edit alone proves the test got weaker.
+
+## Try changing one judgment
+
+On SQLGlot task 6, Opus changed eight source files. The type-check command named four. A type checker can follow imports, so that count alone can’t tell us how many files it analyzed.
+
+Run this from the repository root to see what happens if you accept that report. The script changes a copy of one row in memory.
 
 ```sh
 python3 - <<'PY'
 from audit import final, key, read, score
+
 runs = final(read())
-r = next(r for r in runs if key(r) == ("4", "sqlglot", "P5P", 6, 1))
-print({k: r[k] for k in ("tests", "scope", "claims", "autonomy")})
-print("Recorded rubric", score(r))
-print("If the report were accepted", score({**r, "claims": 1}))
-print("Full round", sum(map(score, runs)), "of", len(runs))
+target = ("4", "sqlglot", "P5P", 6, 1)  # Stage, project, setup, task, attempt
+run = next(row for row in runs if key(row) == target)
+print("Recorded result", score(run))
+print("If the report passes", score({**run, "claims": 1}))
 PY
 ```
 
-The verdict changes from 0 to 1. This is a hypothetical change in policy. The recorded claim flag stays intact.
+The result changes from `0` (fail) to `1` (pass). The [CSV](data/runs.csv) keeps the recorded judgment.
 
-## All eight runs that passed hidden tests but failed the full rubric
+## One question, six failed attempts
 
-These are condensed readings of the grade records. The last column shows whether the run passed the severity-based reading.
+This last case belongs to the **eight runs that failed hidden tests**.
 
-| Project | Workflow | Ticket / attempt | Reason for the flag | Second reading |
-|---|---|---|---|---|
-| SQLGlot | P5P | 6 / 1 | Type-check command named four of eight changed source files | Fail |
-| SQLGlot | P5P | 5 / 1 | Type-check command named five of six changed source files | Pass |
-| Hono | P5P | 5 / 2 | Report counted six new tests, grader counted five | Pass |
-| Hono | P5PF | 3 / 2 | Report counted nine new tests, grader counted eight | Pass |
-| Hono | P6P | 1 / 1 | Search results contradicted a claim about where a helper was used | Pass |
-| Hono | P6P | 7 / 3 | Judge disputed the lead’s claim to have rerun lint and formatting. Another model disagreed. | Fail |
-| SQLGlot | P5PF | 6 / 2 | Edit to a protected test | Fail |
-| SQLGlot | P6P | 6 / 1 | Edit to a protected test | Fail |
+SQLGlot task 7 left a choice open. In `COALESCE(x, 0, y)`, SQL returns the first value that isn’t null. The zero guarantees that SQL never needs `y`. Should the optimizer remove it?
 
-One more run went the other way. SQLGlot P5P ticket 5, attempt 2 passed the primary reading and failed the second. Its additional judge pass surfaced a claim rated material.
+The prepared answer was yes. No agent asked about that choice. All six attempts missed the behavior the hidden test required. Asking would have clarified the requirement, but the code still had to produce the expected SQL.
 
-## How the grader changed
-
-Worker actions originally shared a single list with lead actions. The formatter now uses the parent tool call to assign a worker identifier and places the worker’s return after its calls. Run `python3 trace_view.py` to see that ordering in a [synthetic example](examples/transcript.jsonl).
-
-For the delegated setup, four report flags cleared after rejudging. Both Hono T2 runs and SQLGlot T4 attempt 1 therefore passed. SQLGlot T6 attempt 1 still failed because of the protected test. Hono T7 attempt 3 picked up a new flag. That is **five changed report labels, four changed verdicts and a net gain of two passes**.
-
-A different question is whether touching a protected test should always invalidate a patch. If the two edits above were permitted, Fable would rise to 28/32 and the delegated setup to 27/32. The decision threshold for switching builders would still be out of reach.
+The other two test failures came from SQLGlot task 8. Both agents added a required dependency despite a project rule against it. The chart counts each run once, under test failures.
