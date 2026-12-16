@@ -1,4 +1,5 @@
 import json
+import re
 import unittest
 from collections import Counter
 
@@ -89,3 +90,61 @@ class Benchmark(unittest.TestCase):
                     prepare(self.runs, missing)
                 with self.assertRaisesRegex(ValueError, "descriptions"):
                     prepare(self.runs, {**evidence, case_id: "  "})
+
+    def test_both_case_verdicts_are_visible_without_a_vote(self):
+        from xml.etree import ElementTree
+
+        from build import report
+        from costs import estimate, load_usage
+
+        page = report(estimate(self.rows, load_usage()))
+        case_section = page.split('<section id="review"', 1)[1].split("</section>", 1)[0]
+        examples = [
+            ElementTree.fromstring(block)
+            for block in re.findall(r"<article\b.*?</article>", case_section, re.DOTALL)
+        ]
+        flagged = {
+            run["id"]: run
+            for run in prepare(self.runs, json.loads((ROOT / "web/cases.json").read_text(encoding="utf-8")))
+            if run["tests"] and not run["verdict"]
+        }
+        self.assertEqual(len(examples), 8)
+        self.assertEqual({example.get("data-case") for example in examples}, set(flagged))
+        self.assertNotIn("hidden", examples[0].attrib)
+        for example in examples:
+            run = flagged[example.get("data-case")]
+            for rule in ("verdict", "second_verdict"):
+                item = example.find(f".//div[@data-score='{rule}']")
+                self.assertIsNotNone(item)
+                self.assertNotIn("hidden", item.attrib)
+                self.assertEqual(item.findtext("strong"), "Pass" if run[rule] else "Fail")
+                self.assertTrue(item.findtext("p", "").strip())
+
+    def test_scoring_controls_show_all_three_totals_before_selection(self):
+        from build import report
+        from costs import estimate, load_usage
+
+        page = report(estimate(self.rows, load_usage()))
+        controls = re.findall(r'<button data-mode="(\w+)"[^>]*>(.*?)</button>', page, re.DOTALL)
+        expected = {
+            "tests": sum(r["tests"] for r in self.runs),
+            "full": sum(map(score, self.runs)),
+            "second": sum(score(r, "second_claims") for r in self.runs),
+        }
+        self.assertEqual({key for key, _ in controls}, set(expected))
+        for key, body in controls:
+            with self.subTest(mode=key):
+                self.assertIn(f"{expected[key]}/{len(self.runs)}", body)
+                self.assertNotIn("hidden", body)
+
+    def test_grader_shows_the_recorded_call_labels_together(self):
+        from build import report
+        from costs import estimate, load_usage
+
+        page = report(estimate(self.rows, load_usage()))
+        section = page.split('id="grader"', 1)[1].split("</section>", 1)[0]
+        visible = section.split("<details", 1)[0]
+        labels = re.findall(r"<td>(\d+)</td><td>([A-Z]?\d+)</td>", visible)
+        self.assertEqual(labels, [("7", "7"), ("20", "A13"), ("24", "8")])
+        self.assertIn("data/hono-events.json", visible)
+        self.assertNotIn("npm test", visible)

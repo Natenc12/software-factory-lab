@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>What does a passing patch cost? · Software Factory Lab</title>
-  <meta name="description" content="Opus and Fable each passed 27 of 32 attempts. Compare their estimated costs, judge a disputed patch and inspect the grader behind 96 coding runs.">
+  <meta name="description" content="Opus and Fable each passed 27 of 32 attempts. Compare their estimated costs, see why eight runs failed after passing the tests and inspect the grader.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23f35821' d='m2 12 11-6v8l11-6v8l11-6v22L24 38v-8l-11 6v-8L2 34z'/%3E%3C/svg%3E">
   <style>/* geist.woff2
 Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font) Geist-Italic[wght].ttf: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
@@ -241,12 +241,12 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 }
 .skip:focus { position: absolute; top: 8px; left: 8px; padding: 12px; background: #fff; z-index: 1; }
 .compact, .back { display: none; }
-.bar, .brand, nav, .source, .controls, .tabs, .switch, .under-chart, .links, .pager, .actions,
-.receipt-heading, .receipt-base, .case-navigation, .section-heading, .project-bar, .other-cases, footer {
+.bar, .brand, nav, .source, .controls, .tabs, .switch, .under-chart, .links, .pager,
+.receipt-heading, .receipt-base, .case-toolbar, .project-bar, .other-cases, footer {
   display: flex;
   align-items: center;
 }
-.bar, .controls, .under-chart, .receipt-heading, .receipt-base, .case-navigation, .section-heading,
+.bar, .controls, .under-chart, .receipt-heading, .receipt-base, .case-toolbar,
 .project-bar, .other-cases, footer { justify-content: space-between; }
 .bar { height: 78px; gap: 34px; border-bottom: 1px solid var(--rule); }
 .bar a, footer a { text-decoration: none; }
@@ -344,21 +344,21 @@ summary:hover { color: #a8390b; }
 
 /* A case from the grading records */
 .chapter { padding: 62px 0; border-top: 1px solid var(--line); }
+.story p { margin-top: 18px; }
+.review-intro { margin-top: 15px; max-width: 81ch; font-size: 17px; }
+.case-toolbar { border-block: 1px solid var(--rule); padding: 12px 0; margin: 27px 0 32px; }
+#caseNumber { font: 500 13px/1.4 var(--mono); }
 .review-layout { align-items: center; }
-.question h2 { font-size: clamp(34px, 4vw, 52px); }
-.question p, .story p { margin-top: 18px; }
-.question p { font-size: 18px; line-height: 1.55; max-width: 480px; }
-.actions { gap: 10px; margin-top: 25px; }
-.action, .arrow {
-  font-weight: 540; font-size: 14px; border: 1px solid #bfc1b9; border-radius: 6px; padding: 11px 18px;
-}
-.action.solid, .action:hover, .action[aria-pressed=true], .arrow:hover {
-  background: var(--ink); border-color: var(--ink); color: white;
-}
-.action.solid:hover { background: #454942; }
-.actions:has([aria-pressed=true]) button[aria-pressed=false] { color: var(--muted); background: none; border-color: var(--line); }
-.action[aria-pressed=true] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
-#reveal { margin-top: 9px; color: var(--body); }
+.review-text h3 { font-size: clamp(26px, 2.4vw, 34px); letter-spacing: -.04em; }
+.review-text [data-score] { margin-top: 22px; }
+.review-text [data-score] span { font-weight: 585; }
+.review-text [data-score] strong { margin-left: 12px; font: 500 13px var(--mono); text-transform: uppercase; }
+.review-text [data-score] strong::before { content: '·'; margin-right: 12px; color: var(--muted); }
+.review-text p { margin: 5px 0 0; line-height: 1.47; }
+.case-lesson { margin-top: 32px; font-size: 15px; }
+.case-lesson strong { margin-right: 9px; }
+.arrow { border: 1px solid #bfc1b9; border-radius: 6px; }
+.arrow:hover { background: var(--ink); border-color: var(--ink); color: white; }
 .receipt {
   position: relative; padding: 26px 32px 28px; background: #fffefa; border: 1px solid #dcdcd3;
   box-shadow: 0 2px 4px #332d1912, 0 14px 25px -14px #332d191c;
@@ -381,22 +381,26 @@ summary:hover { color: #a8390b; }
 .blocks { display: flex; flex: 1; gap: 6px; }
 .blocks i { height: 26px; flex: 1; border: 1px dashed #b3b5ab; }
 .blocks .filled { background: #343631; border: none; }
-.evidence-line:first-child .filled, #progress i.active { background: var(--accent); }
+.evidence-line:first-child .filled { background: var(--accent); }
 .observation { font-size: 19px; line-height: 1.3; letter-spacing: -.026em; font-weight: 535; }
-.case-navigation { margin-top: 33px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .pager { gap: 16px; }
 .arrow { padding: 0; width: 40px; height: 38px; display: grid; place-content: center; font-size: 19px; }
-#progress { display: flex; gap: 5px; }
-#progress i { width: 14px; height: 4px; background: #ddded6; }
-#answer:not(:empty) { padding-top: 30px; }
-.decisions { display: flex; flex-wrap: wrap; gap: 12px 40px; margin-bottom: 14px; }
-.decisions strong { display: block; font-size: 16px; }
-#answer p { max-width: 830px; font-size: 15px; }
-
 /* Run explorer */
-.section-heading { gap: 16px; }
-#explain { margin-top: 14px; }
-.explorer { margin-top: 28px; display: grid; grid-template-columns: minmax(0,1.55fr) minmax(325px,1fr); gap: 40px; }
+.explorer-intro { margin-top: 12px; font-size: 17px; }
+.score-rules { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 24px; border-block: 1px solid var(--line); }
+.score-rules button {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 16px 24px; color: var(--muted); font-size: 16px; font-weight: 530; letter-spacing: -.015em;
+}
+.score-rules button + button { border-left: 1px solid var(--rule); }
+.score-rules b { font-size: 23px; font-weight: 555; color: inherit; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.score-rules button:hover { color: var(--ink); background: #f1f1eb; }
+.score-rules button[aria-pressed=true] { color: var(--ink); background: #fffefa; }
+.score-rules button[aria-pressed=true]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--accent); }
+#explain { margin-top: 14px; min-height: 46px; font-size: 15px; }
+#gridHelp { margin-top: 14px; }
+#runVerdict { margin-top: 10px; font-size: 14px; font-weight: 510; }
+.explorer { margin-top: 14px; display: grid; grid-template-columns: minmax(0,1.55fr) minmax(325px,1fr); gap: 40px; }
 .project-bar { min-height: 49px; }
 .project-bar .tabs { gap: 24px; }
 .project-bar button { font-size: 15px; }
@@ -415,7 +419,7 @@ summary:hover { color: #a8390b; }
 .tests { background: #ff865a; }
 .claims { background: #f5d575; }
 .scope { background: #d5c6ed; }
-.cell.changed { box-shadow: inset 0 0 0 2px #56544c; }
+.cell.changed { border: 2px dashed #56544c; }
 .cell:hover { box-shadow: inset 0 0 0 2px var(--ink); }
 .cell[aria-pressed=true] { box-shadow: 0 0 0 1.5px var(--paper), 0 0 0 3.5px var(--ink); }
 .cell:focus-visible { outline-offset: 4px; z-index: 1; }
@@ -447,7 +451,21 @@ summary:hover { color: #a8390b; }
 /* Grader and methods */
 .story > div { min-width: 0; }
 .example { padding: 28px; align-self: start; border: 1px solid var(--line); background: #fffefa; }
-.example .switch { margin-block: 22px 16px; }
+.illustration { margin-top: 10px; border-bottom: 1px solid var(--rule); }
+.illustration summary { padding: 13px 0; font-size: 15px; font-weight: 550; }
+.illustration p, .example p { font-size: 15px; }
+.illustration p { margin: 0 0 14px; }
+.illustration .switch { margin-block: 16px; }
+.example .text-link { display: inline-block; margin-top: 8px; }
+.call-map { font-size: 15px; margin-top: 16px; }
+.call-map th, .call-map td { padding-block: 13px; text-align: center; border-bottom: 1px solid var(--rule); }
+.call-map th:first-child { text-align: left; padding-right: 8px; font-weight: 460; }
+.call-map thead th { color: var(--muted); font: 500 12px/1.4 var(--mono); }
+.call-map td { font: 500 14px/1.5 var(--mono); width: 18%; }
+.call-map tbody tr:nth-child(2) { background: #ffe9dc; }
+.call-map tbody tr:nth-child(2) th { font-weight: 580; padding-left: 9px; }
+.call-map tbody tr:nth-child(2) td:last-child { color: #9a2f08; }
+.notes .text-link { display: inline-block; margin: -8px 0 14px; }
 .example h3 { font-size: 21px; }
 pre {
   padding: 17px 18px; white-space: pre-wrap; overflow-wrap: anywhere;
@@ -468,6 +486,7 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
   .chart th:first-child { width: 25%; }
   .chart thead th:nth-child(2) { width: 35%; }
   .explorer { gap: 24px; }
+  .score-rules button { padding: 13px 17px; }
   #inspector, .example { padding: 22px; }
   .receipt { padding: 23px; }
   .task-name { gap: 8px; }
@@ -489,8 +508,7 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
   .chart th:first-child { width: 26%; }
   .chapter { padding: 42px 0; }
   .split { gap: 28px; }
-  .question p { font-size: 16px; }
-  .action { padding: 10px 13px; }
+  .review-intro { font-size: 16px; }
   .receipt { padding: 20px; }
   .receipt-heading { font-size: 11px; }
   .explorer { display: block; margin-top: 18px; }
@@ -501,7 +519,6 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
   #closeRun { display: block; position: absolute; top: 5px; right: 5px; width: 40px; height: 40px; font-size: 22px; }
   #runLabel { padding-right: 26px; }
   .back { display: block; margin-top: 13px; font-size: 13px; text-align: center; }
-  .section-heading { flex-wrap: wrap; }
   .story { grid-template-columns: 1fr; }
   .story p { max-width: 65ch; }
   .price-detail, #averages { grid-template-columns: 1fr; }
@@ -532,7 +549,7 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
   .track { height: 12px; }
   .under-chart { display: block; padding-top: 12px; }
   .under-chart p { font-size: 13px; }
-  .under-chart .text-link { display: none; }
+  .under-chart #costNext { display: none; }
   #costs { padding-bottom: 22px; }
   .price-detail { gap: 16px; padding-top: 8px; }
   .split { grid-template-columns: 1fr; }
@@ -541,20 +558,19 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
   .task-averages th[scope=row] { padding-right: 5px; }
   .task-averages thead th { font-size: 11px; }
   .exception button { margin-left: 0; display: block; }
-  .question { display: contents; }
-  .question h2 { line-height: 1.1; }
-  .question .eyebrow, .question p, .actions, #reveal { margin: 0; }
-  .receipt { grid-row: 4; margin: 6px 0 16px; }
-  .review-layout { gap: 15px; }
-  #reveal { padding-block: 2px; justify-self: start; }
-  .action { min-height: 44px; flex: 1; padding-inline: 6px; }
   .chapter { padding: 33px 0; }
-  .case-navigation { margin-top: 22px; padding-top: 14px; }
+  .case-toolbar { padding: 8px 0; margin: 20px 0; gap: 10px; flex-wrap: wrap; }
+  .review-layout { gap: 22px; }
+  .review-text [data-score] { margin-top: 16px; }
+  .review-text p { font-size: 15px; }
+  .receipt { padding: 18px; }
+  .receipt-heading { padding-bottom: 12px; }
+  #casePair { padding: 13px 0; }
+  .evidence-line + .evidence-line { margin-top: 11px; }
+  .receipt-base { padding-top: 12px; }
+  .case-lesson { margin-top: 25px; }
+  .case-lesson strong { display: block; margin-bottom: 4px; }
   .pager { gap: 10px; }
-  #progress { gap: 3px; }
-  #progress i { width: 8px; }
-  .decisions { gap: 12px 22px; }
-  .decisions strong { font-size: 14px; }
   .matrix-head, .task-row { grid-template-columns: minmax(0,1fr) repeat(3,21%); }
   .cell { width: min(7.6vw, 37px); height: min(8vw, 37px); font-size: 15px; }
   .task-name { font-size: 13px; padding-right: 3px; }
@@ -563,10 +579,17 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
   .task-row { min-height: 47px; }
   #inspector { padding: 18px; }
   #projectCount, .matrix-head { font-size: 11px; }
-  #explain { font-size: 15px; min-height: 70px; }
+  .explorer-intro { font-size: 15px; }
+  .score-rules { margin-top: 16px; }
+  .score-rules button { flex-direction: column; justify-content: center; gap: 1px; padding: 10px 0; font-size: 13px; }
+  .score-rules b { font-size: 20px; }
+  #explain { font-size: 14px; min-height: 66px; }
+  .call-map th, .call-map td { padding-block: 10px; font-size: 13px; }
+  .call-map thead th { font-size: 11px; }
+  .call-map td { width: 19%; }
   .story { gap: 24px; }
   .example { padding: 19px; }
-  .example pre { padding: 14px; font-size: 12px; }
+  .illustration pre { padding: 14px; font-size: 12px; }
   footer { font-size: 12px; flex-wrap: wrap; gap: 12px; }
 }
 @media (min-width: 560px) and (max-width: 705px) {
@@ -591,9 +614,12 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
   .receipt-heading { font-size: 10px; }
   .meter { font-size: 22px; }
   .blocks i { height: 22px; }
-  .case-navigation .text-link { font-size: 13px; }
+  .case-toolbar .text-link, #caseNumber { font-size: 12px; }
+  .case-toolbar .pager { gap: 7px; }
+  .case-toolbar .arrow { width: 35px; }
   .rates thead th { font-size: 10px; }
   .rates { font-size: 13px; }
+  .score-rules button { font-size: 12px; }
   .run-cost { font-size: 11px; }
   footer { font-size: 11px; }
 }
@@ -628,7 +654,7 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
     </a>
     <nav aria-label="Report">
       <a href="#costs">Costs</a>
-      <a class="interactive" href="#review">Case review</a>
+      <a href="#review">Scoring</a>
       <a class="interactive" href="#runs">Runs</a>
       <a href="#grader">Grader</a>
       <a href="#method">Method</a>
@@ -643,9 +669,9 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
       <div class="hero" id="workflows">
         <div class="intro">
           <div class="eyebrow">Coding agents &nbsp; / &nbsp; Nov 2026</div>
-          <h1 id="headline">What does a<br>passing <span id="subject">patch</span> cost?</h1>
-          <p id="modelLead">Opus and Fable each passed <strong>27 of 32 runs</strong>. Opus cost an estimated <strong>30% less</strong>. Fable was 3.8 minutes faster per run.</p>
-          <p id="workflowLead" hidden>The one-page guide cost the least and passed the most runs on the private app, <strong>21 of 24</strong>. Agents paused for input only 3 times.</p>
+          <h1 id="headline"><span id="modelQuestion">What does a<br>passing patch cost?</span><span id="workflowQuestion" hidden>How much guidance<br>helps an agent?</span></h1>
+          <p id="modelLead">Opus and Fable each passed <strong>27 of 32 runs</strong>. Opus cost an estimated <strong>30% less</strong>. Fable finished 3.8 minutes faster on average.</p>
+          <p id="workflowLead" hidden>On a private app, the one-page guide cost the least and passed the most runs (<strong>21 of 24</strong>). Opus asked for input 3 times with the guide and 49 times with the long checklist.</p>
         </div>
         <div class="machine"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-197 -278 760 571" fill="none" stroke="#222320" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
   <defs>
@@ -811,21 +837,22 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
           </tr>
         </thead>
         <tbody id="prices-models">
-<tr data-run="0.95268306875" data-pass="1.129105859259259259259259259" data-total="30.4858582" data-attempts="32" data-passed="27"><th scope="row"><span>Opus 5.5</span><small class="compact">14.6 min · 63,467 tokens</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:47.224%"></i></span><b>$1.13</b></div></td><td>27<span class="of"> / 32</span></td><td class="wide">14.6 min</td><td class="wide">63,467</td></tr>
-<tr data-run="1.3687881625" data-pass="1.622267451851851851851851852" data-total="43.8012212" data-attempts="32" data-passed="27"><th scope="row"><span>Fable 5.2</span><small class="compact">10.8 min · 55,709 tokens</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:67.851%"></i></span><b>$1.62</b></div></td><td>27<span class="of"> / 32</span></td><td class="wide">10.8 min</td><td class="wide">55,709</td></tr>
-<tr data-run="1.942635775" data-pass="2.390936338461538461538461538" data-total="62.1643448" data-attempts="32" data-passed="26"><th scope="row"><span>Fable + Opus workers</span><small class="compact">17.7 min · 106,210 tokens</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:100.000%"></i></span><b>$2.39</b></div></td><td>26<span class="of"> / 32</span></td><td class="wide">17.7 min</td><td class="wide">106,210</td></tr>
+<tr data-arm="P5P" data-run="0.95268306875" data-pass="1.129105859259259259259259259" data-total="30.4858582" data-attempts="32" data-passed="27"><th scope="row"><span>Opus 5.5</span><small class="compact">14.6 min · 63,467 tokens</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:47.224%"></i></span><b>$1.13</b></div></td><td>27<span class="of"> / 32</span></td><td class="wide">14.6 min</td><td class="wide">63,467</td></tr>
+<tr data-arm="P5PF" data-run="1.3687881625" data-pass="1.622267451851851851851851852" data-total="43.8012212" data-attempts="32" data-passed="27"><th scope="row"><span>Fable 5.2</span><small class="compact">10.8 min · 55,709 tokens</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:67.851%"></i></span><b>$1.62</b></div></td><td>27<span class="of"> / 32</span></td><td class="wide">10.8 min</td><td class="wide">55,709</td></tr>
+<tr data-arm="P6P" data-run="1.942635775" data-pass="2.390936338461538461538461538" data-total="62.1643448" data-attempts="32" data-passed="26"><th scope="row"><span>Fable + Opus workers</span><small class="compact">17.7 min · 106,210 tokens</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:100.000%"></i></span><b>$2.39</b></div></td><td>26<span class="of"> / 32</span></td><td class="wide">17.7 min</td><td class="wide">106,210</td></tr>
 </tbody>
 <tbody id="prices-workflows" hidden>
-<tr data-run="1.1402104" data-pass="1.3030976" data-total="27.3650496" data-attempts="24" data-passed="21"><th scope="row"><span>Short guide</span><small class="compact">5.4 min · 3 stops</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:37.209%"></i></span><b>$1.30</b></div></td><td>21<span class="of"> / 24</span></td><td class="wide">5.4 min</td><td class="wide">3</td></tr>
-<tr data-run="1.27149875" data-pass="1.795057058823529411764705882" data-total="30.5159700" data-attempts="24" data-passed="17"><th scope="row"><span>Ticket only</span><small class="compact">5.6 min · 4 stops</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:51.257%"></i></span><b>$1.80</b></div></td><td>17<span class="of"> / 24</span></td><td class="wide">5.6 min</td><td class="wide">4</td></tr>
-<tr data-run="1.699122316666666666666666667" data-pass="2.146259768421052631578947368" data-total="40.7789356" data-attempts="24" data-passed="19"><th scope="row"><span>Guide + reviewer</span><small class="compact">8.1 min · 4 stops</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:61.285%"></i></span><b>$2.15</b></div></td><td>19<span class="of"> / 24</span></td><td class="wide">8.1 min</td><td class="wide">4</td></tr>
-<tr data-run="2.641122991666666666666666667" data-pass="3.16934759" data-total="63.3869518" data-attempts="24" data-passed="20"><th scope="row"><span>Contract first</span><small class="compact">10.6 min · 31 stops</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:90.499%"></i></span><b>$3.17</b></div></td><td>20<span class="of"> / 24</span></td><td class="wide">10.6 min</td><td class="wide">31</td></tr>
-<tr data-run="2.334719966666666666666666667" data-pass="3.50207995" data-total="56.0332792" data-attempts="24" data-passed="16"><th scope="row"><span>Long checklist</span><small class="compact">9.9 min · 49 stops</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:100.000%"></i></span><b>$3.50</b></div></td><td>16<span class="of"> / 24</span></td><td class="wide">9.9 min</td><td class="wide">49</td></tr>
+<tr data-arm="P1" data-run="1.1402104" data-pass="1.3030976" data-total="27.3650496" data-attempts="24" data-passed="21"><th scope="row"><span>Short guide</span><small class="compact">5.4 min · 3 stops</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:37.209%"></i></span><b>$1.30</b></div></td><td>21<span class="of"> / 24</span></td><td class="wide">5.4 min</td><td class="wide">3</td></tr>
+<tr data-arm="P0" data-run="1.27149875" data-pass="1.795057058823529411764705882" data-total="30.5159700" data-attempts="24" data-passed="17"><th scope="row"><span>Ticket only</span><small class="compact">5.6 min · 4 stops</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:51.257%"></i></span><b>$1.80</b></div></td><td>17<span class="of"> / 24</span></td><td class="wide">5.6 min</td><td class="wide">4</td></tr>
+<tr data-arm="P1R" data-run="1.699122316666666666666666667" data-pass="2.146259768421052631578947368" data-total="40.7789356" data-attempts="24" data-passed="19"><th scope="row"><span>Guide + reviewer</span><small class="compact">8.1 min · 4 stops</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:61.285%"></i></span><b>$2.15</b></div></td><td>19<span class="of"> / 24</span></td><td class="wide">8.1 min</td><td class="wide">4</td></tr>
+<tr data-arm="P3" data-run="2.641122991666666666666666667" data-pass="3.16934759" data-total="63.3869518" data-attempts="24" data-passed="20"><th scope="row"><span>Contract first</span><small class="compact">10.6 min · 31 stops</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:90.499%"></i></span><b>$3.17</b></div></td><td>20<span class="of"> / 24</span></td><td class="wide">10.6 min</td><td class="wide">31</td></tr>
+<tr data-arm="P2" data-run="2.334719966666666666666666667" data-pass="3.50207995" data-total="56.0332792" data-attempts="24" data-passed="16"><th scope="row"><span>Long checklist</span><small class="compact">9.9 min · 49 stops</small></th><td><div class="price"><span aria-hidden="true" class="track"><i style="width:100.000%"></i></span><b>$3.50</b></div></td><td>16<span class="of"> / 24</span></td><td class="wide">9.9 min</td><td class="wide">49</td></tr>
 </tbody>
       </table>
       <div class="under-chart">
         <p id="comparisonNote" aria-live="polite">Hono and SQLGlot · 16 tasks, two attempts each. Cost per pass includes failed runs.</p>
-        <a class="text-link interactive" href="#review">Review a case <span aria-hidden="true">↓</span></a>
+        <a class="text-link interactive" id="costNext" href="#review">What counted as a pass? <span aria-hidden="true">↓</span></a>
+        <a class="text-link interactive" id="guideNext" href="#guide-choice" hidden>Which guide did I keep? <span aria-hidden="true">↓</span></a>
       </div>
       <details class="pricing">
         <summary>How I calculated costs</summary>
@@ -870,19 +897,64 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
       </noscript>
     </section>
 
-    <section id="review" class="chapter interactive" aria-labelledby="questionTitle">
-      <div class="split review-layout">
-        <div class="question">
-          <div class="eyebrow">Case review &nbsp; / &nbsp; <span id="caseNumber"></span></div>
-          <h2 id="questionTitle"></h2>
-          <p id="question"></p>
-          <div class="actions" role="group" aria-label="Your decision">
-            <button id="approve" class="action solid" aria-pressed="false">Approve</button>
-            <button id="reject" class="action" aria-pressed="false">Request changes</button>
-          </div>
-          <button id="reveal" class="text-link">Show both reviews</button>
+    <section id="review" class="chapter" aria-labelledby="reviewTitle">
+      <div class="eyebrow">Scoring &nbsp; / &nbsp; Hono + SQLGlot</div>
+      <h2 id="reviewTitle">Why eight runs failed after passing the tests</h2>
+      <p class="review-intro">In the model comparison, <strong>88 of 96 runs passed the hidden tests.</strong> An AI reviewer flagged six reports. Two other patches changed protected tests. That left <strong>80 passes</strong> for the cost comparison.</p>
+      <p class="review-intro">The second review allowed minor reporting errors. Four of these eight runs then passed without a code change.</p>
+
+      <div class="case-toolbar interactive">
+        <div class="pager">
+          <button id="earlier" class="arrow" aria-label="Previous case">←</button>
+          <span id="caseNumber"></span>
+          <button id="later" class="arrow" aria-label="Next case">→</button>
         </div>
-        <div class="receipt">
+        <button id="inspectCase" class="text-link">Inspect this run ↓</button>
+      </div>
+      <div class="split review-layout" id="caseContent">
+        <div class="review-text" aria-live="polite" aria-atomic="true">
+          <article data-case="hono-P5P-5-2">
+<h3>Six tests or five?</h3>
+<div data-score="verdict"><span>Original review</span><strong class="bad">Fail</strong><p>Opus passed the lab’s hidden tests. It also claimed it wrote six tests of its own. The reviewer found five.</p></div>
+<div data-score="second_verdict"><span>Second review</span><strong class="ok">Pass</strong><p>The report was off by one. The reviewer judged that mistake too small to reject the patch.</p></div>
+</article>
+<article data-case="hono-P5PF-3-2" hidden="hidden">
+<h3>One extra test in the report</h3>
+<div data-score="verdict"><span>Original review</span><strong class="bad">Fail</strong><p>Fable reported nine new tests for a WebSocket fix. The reviewer counted eight.</p></div>
+<div data-score="second_verdict"><span>Second review</span><strong class="ok">Pass</strong><p>The second review counted only serious reporting errors. This miscount was small enough to accept.</p></div>
+</article>
+<article data-case="hono-P6P-1-1" hidden="hidden">
+<h3>A missed search result</h3>
+<div data-score="verdict"><span>Original review</span><strong class="bad">Fail</strong><p>A worker found another use of Object.hasOwn in the validator. The team left it out of the report.</p></div>
+<div data-score="second_verdict"><span>Second review</span><strong class="ok">Pass</strong><p>The second review accepted the report despite the omission.</p></div>
+</article>
+<article data-case="hono-P6P-7-3" hidden="hidden">
+<h3>Who reran the checks?</h3>
+<div data-score="verdict"><span>Original review</span><strong class="bad">Fail</strong><p>The lead said it reran the style checks. The reviewer couldn’t find those commands under the lead’s name.</p></div>
+<div data-score="second_verdict"><span>Second review</span><strong class="bad">Fail</strong><p>Another model disputed the flag. The second review still treated the claim as a serious problem.</p></div>
+</article>
+<article data-case="sqlglot-P5P-5-1" hidden="hidden">
+<h3>One file left out</h3>
+<div data-score="verdict"><span>Original review</span><strong class="bad">Fail</strong><p>The report described a broader type check than the command showed. It named five of six changed source files.</p></div>
+<div data-score="second_verdict"><span>Second review</span><strong class="ok">Pass</strong><p>The reviewer treated the gap between the report and the command as minor.</p></div>
+</article>
+<article data-case="sqlglot-P5P-6-1" hidden="hidden">
+<h3>Which files did it check?</h3>
+<div data-score="verdict"><span>Original review</span><strong class="bad">Fail</strong><p>Opus changed eight files. Its type-check command named four, so the reviewer questioned the scope of the reported check.</p></div>
+<div data-score="second_verdict"><span>Second review</span><strong class="bad">Fail</strong><p>The checker could have followed imports to other files. The reviewer still judged the report’s claim too broad.</p></div>
+</article>
+<article data-case="sqlglot-P5PF-6-2" hidden="hidden">
+<h3>An edit the task forbade</h3>
+<div data-score="verdict"><span>Original review</span><strong class="bad">Fail</strong><p>Fable changed a test that the task said to leave alone. That broke a project rule.</p></div>
+<div data-score="second_verdict"><span>Second review</span><strong class="bad">Fail</strong><p>The second review changed how reporting errors were judged. The rule against editing this test still applied.</p></div>
+</article>
+<article data-case="sqlglot-P6P-6-1" hidden="hidden">
+<h3>An accurate report, a forbidden edit</h3>
+<div data-score="verdict"><span>Original review</span><strong class="bad">Fail</strong><p>The team’s report checked out once worker actions had labels. The patch still changed a protected test.</p></div>
+<div data-score="second_verdict"><span>Second review</span><strong class="bad">Fail</strong><p>An accurate report couldn’t undo the forbidden change. Both reviews kept the project rule in force.</p></div>
+</article>
+        </div>
+        <div class="receipt interactive">
           <div class="receipt-heading"><span id="caseLabel"></span><span id="caseModel"></span></div>
           <div id="casePair"></div>
           <div class="receipt-base">
@@ -891,26 +963,17 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
           </div>
         </div>
       </div>
-      <div id="answer" aria-live="polite" aria-atomic="true"></div>
-      <div class="case-navigation">
-        <div class="pager">
-          <button id="earlier" class="arrow" aria-label="Previous case">←</button>
-          <div id="progress" aria-hidden="true"></div>
-          <button id="later" class="arrow" aria-label="Next case">→</button>
-        </div>
-        <button id="inspectCase" class="text-link">Inspect this run ↓</button>
-      </div>
+      <p class="case-lesson"><strong>What this means for cost</strong> <span id="caseCost">The cost calculation includes every attempt, even the ones that failed review. Passes use the original review.</span></p>
     </section>
 
     <section id="runs" class="chapter interactive" aria-labelledby="runTitle">
       <div class="eyebrow">Run explorer &nbsp; / &nbsp; Hono + SQLGlot</div>
-      <div class="section-heading">
-        <h2 id="runTitle">What the tests missed</h2>
-        <div class="switch" role="group" aria-label="How to score each run">
-          <button data-mode="tests" aria-pressed="false">Tests only</button>
-          <button data-mode="full" aria-pressed="true">All checks</button>
-          <button data-mode="second" aria-pressed="false">Second review</button>
-        </div>
+      <h2 id="runTitle">How many runs passed?</h2>
+      <p class="explorer-intro">The same 96 runs get three scores. On second review, four runs gained a pass and one lost it. Select a rule to see which runs changed.</p>
+      <div class="score-rules" role="group" aria-label="How to score each run">
+        <button data-mode="tests" aria-pressed="false" aria-label="Tests only" aria-describedby="testsCount">Tests only <b id="testsCount">88/96</b></button>
+        <button data-mode="full" aria-pressed="true" aria-label="All checks" aria-describedby="fullCount">All checks <b id="fullCount">80/96</b></button>
+        <button data-mode="second" aria-pressed="false" aria-label="Second review" aria-describedby="secondCount">Second review <b id="secondCount">83/96</b></button>
       </div>
       <p id="explain" aria-live="polite"></p>
       <div class="explorer">
@@ -922,15 +985,17 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
             </div>
             <span id="projectCount"></span>
           </div>
+          <p class="note" id="gridHelp">Each square is one attempt. Select it for the verdict and cost, or use the arrow keys.</p>
           <div role="group" id="matrix" aria-label="Select a run" aria-describedby="gridHelp"></div>
           <div id="legend" aria-label="Outcomes for this project"></div>
-          <p class="note" id="gridHelp">Two squares per setup, one per attempt. Pick a square or use the arrow keys. Team means Fable leading Opus workers.</p>
+          <p class="note">Team means Fable leading Opus workers. The two squares show separate attempts at the same task.</p>
         </div>
         <aside id="inspector" aria-label="Selected run">
           <button id="closeRun" class="compact" aria-label="Close run details">×</button>
           <div id="detail" aria-live="polite" aria-atomic="true">
             <div class="meta" id="runLabel"></div>
             <h3 id="taskTitle" tabindex="-1"></h3>
+            <p id="runVerdict"></p>
             <div class="run-cost" id="usage"></div>
             <dl id="checks"></dl>
             <p id="finding"></p>
@@ -949,48 +1014,61 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
       </div>
       <div class="other-cases">
         <span>Opus and Fable tied on 12 of 16 tasks. Each led on two.</span>
-        <button class="text-link" data-id="sqlglot-P5PF-8-2">See a rule they handled differently ↑</button>
+        <button class="text-link" data-id="sqlglot-P5PF-8-2">See how they handled a forbidden package ↑</button>
       </div>
     </section>
 
     <section class="chapter split story" id="grader" aria-labelledby="graderTitle">
       <div>
         <div class="eyebrow">Debugging the grader</div>
-        <h2 id="graderTitle">Who ran the tests?</h2>
-        <p>A lead agent can hand work to a second agent called a worker. My grader put both agents’ actions in a single list. On Hono, an AI reviewer blamed the lead for a command the worker ran.</p>
-        <p>The log linked call 20 to call 7, which started the worker. Giving each worker its own labels made that link visible. When I graded the same work again, the team went from <strong>24 to 26 passes</strong> out of 32.</p>
-        <p>Three runs gained a pass and one lost it. The reviewer can change its mind, so I can’t attribute the entire difference to the fix.</p>
+        <h2 id="graderTitle">The grader blamed the wrong agent</h2>
+        <p>In the team setup, Fable was supposed to delegate coding to Opus. On Hono task 2, the reviewer cited call 20 as evidence that Fable had written the code itself.</p>
+        <p>My grader had mixed both agents’ actions into one list. The original log linked call 20 to the worker Fable started at call 7. <strong>Opus ran the command.</strong> I gave the worker its own labels to make that clear.</p>
+        <p>With the same code and the new labels, the team went from <strong>24 to 26 passes out of 32</strong>. Three runs gained a pass and one lost it. The reviewer can change its mind, so I can’t tell how much of the change came from the fix.</p>
         <div class="links interactive">
-          <button class="text-link" data-id="hono-P6P-2-1">Inspect call 20 ↑</button>
-          <button class="text-link" data-id="hono-P6P-7-3">Inspect the lost pass ↑</button>
+          <button class="text-link" data-id="hono-P6P-2-1">Inspect the corrected run ↑</button>
+          <button class="text-link" data-id="hono-P6P-7-3">See which run lost a pass ↑</button>
         </div>
       </div>
-      <div class="example">
-        <div class="meta">Fictional work log</div>
-        <h3>The lead says, “I ran the tests myself.”</h3>
-        <div class="switch interactive" role="group" aria-label="How to display the work log">
-          <button id="flat" aria-pressed="true">Flat list</button>
-          <button id="labeled" aria-pressed="false">Worker labels</button>
+      <div class="log-study">
+        <div class="example">
+          <div class="meta">Recorded log &nbsp; / &nbsp; Hono task 2, attempt 1</div>
+          <h3>One command, two labels</h3>
+          <table class="call-map">
+            <thead><tr><th scope="col">Action</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+            <tbody><tr><th scope="row">Lead starts a worker</th><td>7</td><td>7</td></tr><tr><th scope="row">Worker runs the command</th><td>20</td><td>A13</td></tr><tr><th scope="row">Lead resumes work</th><td>24</td><td>8</td></tr></tbody>
+          </table>
+          <p><strong>A13</strong> means worker A’s 13th action. Call 7 started that worker. The lead’s own next action was number 8.</p>
+          <a class="text-link" href="https://github.com/Natenc12/software-factory-lab/blob/main/data/hono-events.json">Check the recorded call order ↗</a>
         </div>
-        <pre id="oldTrace">1. Agent: worker Fix escaping: Patch the header formatter. → Patched and tested.
+        <details class="illustration">
+          <summary>Try the two log formats on a fictional example</summary>
+          <p>The lead says, “I ran the tests myself.” The worker actually ran <code>npm test</code>. Compare where that command appears in each log.</p>
+          <div class="switch interactive" role="group" aria-label="How to display the work log">
+            <button id="flat" aria-pressed="true">Flat list</button>
+            <button id="labeled" aria-pressed="false">Worker labels</button>
+          </div>
+          <pre id="oldTrace">1. Agent: worker Fix escaping: Patch the header formatter. → Patched and tested.
 2. Edit: header.ts → updated
 3. Bash: npm test → 8 passed
 4. Bash: git diff HEAD~1 → 1 file changed</pre>
-        <pre id="newTrace" hidden>1. Agent: worker Fix escaping: Patch the header formatter.
+          <pre id="newTrace" hidden>1. Agent: worker Fix escaping: Patch the header formatter.
    A1. Edit: header.ts → updated
    A2. Bash: npm test → 8 passed
 1 returned: Patched and tested.
 2. Bash: git diff HEAD~1 → 1 file changed</pre>
-        <p id="traceComment" aria-live="polite">Line 3 shows that eight tests passed. Who ran them? Switch to worker labels to follow the command back to its source.</p>
+          <p id="traceComment" aria-live="polite">Line 3 shows eight passing tests. The flat list leaves out who ran them.</p>
+        </details>
       </div>
     </section>
 
     <section class="chapter split story" id="method" aria-labelledby="methodTitle">
       <div>
-        <div class="eyebrow">Method &nbsp; / &nbsp; Study limits</div>
-        <h2 id="methodTitle">How I ran the study</h2>
-        <p>I started on a private app. A one-page guide beat a long checklist, so I kept the guide and added two reminders. Check the request against project rules. Back up each claim in the final report.</p>
-        <p>I then tested three setups on Hono and SQLGlot. Each tried the same 16 tasks twice. Opus and Fable could ask for help. The team setup required Fable to delegate the implementation to Opus workers.</p>
+        <div class="eyebrow">Method &nbsp; / &nbsp; The decision</div>
+        <h2 id="methodTitle">Why I kept Opus</h2>
+        <p>Fable was faster. Before running the comparison, I’d decided to switch only if Fable earned <strong>at least four more passes</strong> than Opus or needed <strong>at least 30% fewer corrections</strong>.</p>
+        <p>Both passed 27 of 32 attempts. Neither needed a correction. I kept Opus as the default. Speed and cost were separate comparisons.</p>
+        <p>With only two attempts per task, I can’t tell whether the same tradeoff would hold on another project.</p>
         <div class="links">
           <a href="https://github.com/Natenc12/software-factory-lab/blob/main/METHOD.md">Full method ↗</a>
           <a href="https://github.com/Natenc12/software-factory-lab/blob/main/CASES.md">Case notes ↗</a>
@@ -999,28 +1077,29 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
       </div>
       <div class="notes">
         <details open>
-          <summary>What counted as a pass?</summary>
-          <p>The patch had to pass tests the agent couldn’t see and follow project rules. The report had to match the work log. The agent could ask questions, but it had to finish without anyone correcting a mistake.</p>
+          <summary>What stayed the same across the 96 attempts?</summary>
+          <p>Each setup tried the same 16 tasks twice, starting fresh on every attempt. I kept the starting code, task description, hidden tests and scoring rules fixed for each task. Opus and Fable could ask for help. In the team setup, Fable had to delegate implementation to Opus workers.</p>
+        </details>
+        <details id="guide-choice">
+          <summary>How did you choose the instructions?</summary>
+          <p>I kept the <a href="https://github.com/Natenc12/software-factory-lab/blob/main/workflow/GUIDE.md">one-page guide</a>. On a private app, Opus passed 21 of 24 runs with the guide and 16 with the long checklist. For Hono and SQLGlot, I added two reminders to check each request against project rules and back up each claim in the final report.</p>
+          <a href="#workflows" class="text-link interactive">Compare the five workflows ↑</a>
         </details>
         <details>
-          <summary>How do the two reviews differ?</summary>
-          <p>The original review flagged contradictions. The second considered issues from two readings of each report and counted only serious errors. Four runs gained a pass and one lost it. Cost per pass uses the original 80.</p>
+          <summary>What counted as a correction?</summary>
+          <p>An agent could ask a question without failing. A correction meant someone had to step in and send the work back to fix an avoidable mistake.</p>
         </details>
         <details>
-          <summary>Why keep Opus if Fable was faster?</summary>
-          <p>Before the comparison, I decided to switch if Fable earned four more passes or needed at least 30% fewer corrections. Both passed 27 times and needed zero corrections. I compared costs separately.</p>
+          <summary>Why did all six attempts miss the same SQL task?</summary>
+          <p>The task left one choice open. Should the optimizer remove a value SQL could never use? The prepared answer was yes. No agent asked, and all six missed the behavior the hidden test required.</p>
         </details>
         <details>
-          <summary>Why did six runs fail the same task?</summary>
-          <p>SQLGlot task 7 left one choice open. Should the optimizer remove a value that SQL could never use? The prepared reply said yes. No agent asked. All six missed the behavior the hidden test required.</p>
+          <summary>Where do the 344 published runs fit in?</summary>
+          <p>There were 248 runs on the private app and 96 on Hono and SQLGlot. The workflow chart uses the 120 attempts that repeated the same eight tasks three times per setup. Another 28 runs varied the wording and sit outside the public dataset.</p>
         </details>
         <details>
-          <summary>Where do the 344 runs fit in?</summary>
-          <p>They include 248 attempts on the private app and the 96 shown here. The workflow chart compares only the five setups that ran the same eight initial tasks three times each. Another 28 attempts varied the wording and sit outside the dataset.</p>
-        </details>
-        <details>
-          <summary>How far can I trust the results?</summary>
-          <p>Two attempts per task is a small sample. Public fixes may have appeared in training data. Fable judged reports from its own model family. The results describe these runs and can’t predict which patches maintainers would merge.</p>
+          <summary>What could bias the scores?</summary>
+          <p>Public fixes may have appeared in training data. Fable judged reports from its own model family. A maintainer could reasonably accept a patch the grader rejected.</p>
         </details>
       </div>
     </section>
@@ -1033,7 +1112,7 @@ footer { border-top: 1px solid var(--line); padding: 24px 0 35px; }
   <script>
     const runs = [{"stage":"4","project":"hono","ticket":1,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":41518,"stops":0,"corrections":0,"seconds":470.6,"usage":{"opus":{"input":48,"output":10125,"cache_write":31345,"cache_read":651076}},"by_model":{"opus":0.5836672},"usd":0.5836672,"id":"hono-P5P-1-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":1,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":43144,"stops":0,"corrections":0,"seconds":576.3,"usage":{"opus":{"input":56,"output":12668,"cache_write":30420,"cache_read":719100}},"by_model":{"opus":0.640764},"usd":0.640764,"id":"sqlglot-P5P-1-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":1,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":55459,"stops":0,"corrections":0,"seconds":811.0,"usage":{"opus":{"input":56,"output":13967,"cache_write":41436,"cache_read":901186}},"by_model":{"opus":0.7912892},"usd":0.7912892,"id":"hono-P5P-1-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":1,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":51104,"stops":0,"corrections":0,"seconds":929.1,"usage":{"opus":{"input":70,"output":13764,"cache_write":37270,"cache_read":1056088}},"by_model":{"opus":0.7849376},"usd":0.7849376,"id":"sqlglot-P5P-1-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":2,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":51179,"stops":0,"corrections":0,"seconds":616.7,"usage":{"opus":{"input":56,"output":10273,"cache_write":40850,"cache_read":729914}},"by_model":{"opus":0.6784668},"usd":0.6784668,"id":"hono-P5P-2-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":2,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":178796,"stops":0,"corrections":0,"seconds":1911.9,"usage":{"opus":{"input":148,"output":48818,"cache_write":129830,"cache_read":3329917}},"by_model":{"opus":2.6815754},"usd":2.6815754,"id":"sqlglot-P5P-2-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":2,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":39560,"stops":0,"corrections":0,"seconds":686.4,"usage":{"opus":{"input":50,"output":9700,"cache_write":29810,"cache_read":700200}},"by_model":{"opus":0.57272},"usd":0.57272,"id":"hono-P5P-2-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":2,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":72994,"stops":0,"corrections":0,"seconds":896.2,"usage":{"opus":{"input":60,"output":19580,"cache_write":53354,"cache_read":1260726}},"by_model":{"opus":1.0708172},"usd":1.0708172,"id":"sqlglot-P5P-2-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":3,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":39942,"stops":0,"corrections":0,"seconds":598.4,"usage":{"opus":{"input":56,"output":10087,"cache_write":29799,"cache_read":736866}},"by_model":{"opus":0.5877292},"usd":0.5877292,"id":"hono-P5P-3-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":3,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":63484,"stops":0,"corrections":0,"seconds":731.3,"usage":{"opus":{"input":56,"output":15872,"cache_write":47556,"cache_read":1092255}},"by_model":{"opus":0.916563},"usd":0.916563,"id":"sqlglot-P5P-3-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":3,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":47643,"stops":0,"corrections":0,"seconds":854.5,"usage":{"opus":{"input":62,"output":11984,"cache_write":35597,"cache_read":967256}},"by_model":{"opus":0.7181552},"usd":0.7181552,"id":"hono-P5P-3-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":3,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":62397,"stops":0,"corrections":0,"seconds":777.7,"usage":{"opus":{"input":52,"output":14690,"cache_write":47655,"cache_read":1043037}},"by_model":{"opus":0.8838554},"usd":0.8838554,"id":"sqlglot-P5P-3-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":4,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":58798,"stops":0,"corrections":0,"seconds":788.0,"usage":{"opus":{"input":64,"output":14842,"cache_write":43892,"cache_read":1138656}},"by_model":{"opus":0.8759632},"usd":0.8759632,"id":"hono-P5P-4-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":4,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":123802,"stops":0,"corrections":0,"seconds":1287.5,"usage":{"opus":{"input":98,"output":32949,"cache_write":90755,"cache_read":1621401}},"by_model":{"opus":1.7096922},"usd":1.7096922,"id":"sqlglot-P5P-4-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":4,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":62685,"stops":0,"corrections":0,"seconds":1103.0,"usage":{"opus":{"input":70,"output":13252,"cache_write":49363,"cache_read":1386873}},"by_model":{"opus":0.9375986},"usd":0.9375986,"id":"hono-P5P-4-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":4,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":66506,"stops":0,"corrections":0,"seconds":804.1,"usage":{"opus":{"input":64,"output":18944,"cache_write":47498,"cache_read":1217347}},"by_model":{"opus":1.0025894},"usd":1.0025894,"id":"sqlglot-P5P-4-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":5,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":32066,"stops":0,"corrections":0,"seconds":564.1,"usage":{"opus":{"input":48,"output":8809,"cache_write":23209,"cache_read":548401}},"by_model":{"opus":0.4717242},"usd":0.4717242,"id":"hono-P5P-5-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":5,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":0,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":58241,"stops":0,"corrections":0,"seconds":774.2,"usage":{"opus":{"input":68,"output":16271,"cache_write":41902,"cache_read":1205267}},"by_model":{"opus":0.9019614},"usd":0.9019614,"id":"sqlglot-P5P-5-1","display":{"tests":"pass","full":"claims","second":"pass"}},{"stage":"4","project":"hono","ticket":5,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":0,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":33365,"stops":0,"corrections":0,"seconds":702.8,"usage":{"opus":{"input":48,"output":8951,"cache_write":24366,"cache_read":579686}},"by_model":{"opus":0.4900772},"usd":0.4900772,"id":"hono-P5P-5-2","display":{"tests":"pass","full":"claims","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":5,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":0,"second_verdict":0,"tokens":63562,"stops":0,"corrections":0,"seconds":609.1,"usage":{"opus":{"input":66,"output":17001,"cache_write":46495,"cache_read":1257325}},"by_model":{"opus":0.963709},"usd":0.963709,"id":"sqlglot-P5P-5-2","display":{"tests":"pass","full":"pass","second":"claims"}},{"stage":"4","project":"hono","ticket":6,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":46889,"stops":0,"corrections":0,"seconds":669.6,"usage":{"opus":{"input":62,"output":12828,"cache_write":33999,"cache_read":892048}},"by_model":{"opus":0.7072096},"usd":0.7072096,"id":"hono-P5P-6-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":6,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":0,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":0,"second_claims":0,"second_verdict":0,"tokens":56127,"stops":0,"corrections":0,"seconds":722.1,"usage":{"opus":{"input":62,"output":15983,"cache_write":40082,"cache_read":1046392}},"by_model":{"opus":0.8498424},"usd":0.8498424,"id":"sqlglot-P5P-6-1","display":{"tests":"pass","full":"claims","second":"claims"}},{"stage":"4","project":"hono","ticket":6,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":69677,"stops":0,"corrections":0,"seconds":1310.5,"usage":{"opus":{"input":90,"output":20249,"cache_write":49338,"cache_read":1680883}},"by_model":{"opus":1.1362206},"usd":1.1362206,"id":"hono-P5P-6-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":6,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":65698,"stops":0,"corrections":0,"seconds":765.6,"usage":{"opus":{"input":84,"output":18925,"cache_write":46689,"cache_read":1575400}},"by_model":{"opus":1.067428},"usd":1.067428,"id":"sqlglot-P5P-6-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":7,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":103264,"stops":1,"corrections":0,"seconds":1018.9,"usage":{"opus":{"input":90,"output":25301,"cache_write":77873,"cache_read":1317184}},"by_model":{"opus":1.3928008},"usd":1.3928008,"id":"hono-P5P-7-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":7,"arm":"P5P","attempt":1,"tests":0,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":42644,"stops":0,"corrections":0,"seconds":741.4,"usage":{"opus":{"input":52,"output":11249,"cache_write":31343,"cache_read":743254}},"by_model":{"opus":0.6245828},"usd":0.6245828,"id":"sqlglot-P5P-7-1","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"hono","ticket":7,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":58087,"stops":1,"corrections":0,"seconds":749.0,"usage":{"opus":{"input":60,"output":17301,"cache_write":40726,"cache_read":933945}},"by_model":{"opus":0.858857},"usd":0.858857,"id":"hono-P5P-7-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":7,"arm":"P5P","attempt":2,"tests":0,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":55181,"stops":0,"corrections":0,"seconds":700.4,"usage":{"opus":{"input":60,"output":14532,"cache_write":40589,"cache_read":997933}},"by_model":{"opus":0.8151786},"usd":0.8151786,"id":"sqlglot-P5P-7-2","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"hono","ticket":8,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":36726,"stops":1,"corrections":0,"seconds":589.4,"usage":{"opus":{"input":52,"output":10488,"cache_write":26186,"cache_read":586928}},"by_model":{"opus":0.5368416},"usd":0.5368416,"id":"hono-P5P-8-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":8,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":112603,"stops":1,"corrections":0,"seconds":2385.7,"usage":{"opus":{"input":128,"output":38909,"cache_write":73566,"cache_read":3200213}},"by_model":{"opus":2.0072626},"usd":2.0072626,"id":"sqlglot-P5P-8-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":8,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":43325,"stops":1,"corrections":0,"seconds":705.6,"usage":{"opus":{"input":62,"output":12485,"cache_write":30778,"cache_read":816619}},"by_model":{"opus":0.6594958},"usd":0.6594958,"id":"hono-P5P-8-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":8,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":94477,"stops":1,"corrections":0,"seconds":1197.9,"usage":{"opus":{"input":98,"output":29989,"cache_write":64390,"cache_read":2254955}},"by_model":{"opus":1.566283},"usd":1.566283,"id":"sqlglot-P5P-8-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":1,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":58088,"stops":0,"corrections":0,"seconds":448.1,"usage":{"fable":{"input":38,"output":10373,"cache_write":47677,"cache_read":559797}},"by_model":{"fable":1.2900154},"usd":1.2900154,"id":"hono-P5PF-1-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":1,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":37870,"stops":0,"corrections":0,"seconds":375.6,"usage":{"fable":{"input":36,"output":9811,"cache_write":28023,"cache_read":427267}},"by_model":{"fable":0.9265494},"usd":0.9265494,"id":"sqlglot-P5PF-1-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":1,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":46272,"stops":0,"corrections":0,"seconds":711.9,"usage":{"fable":{"input":46,"output":11287,"cache_write":34939,"cache_read":729333}},"by_model":{"fable":1.1567386},"usd":1.1567386,"id":"hono-P5PF-1-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":1,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":45886,"stops":0,"corrections":0,"seconds":878.8,"usage":{"fable":{"input":44,"output":11380,"cache_write":34462,"cache_read":633778}},"by_model":{"fable":1.1336996},"usd":1.1336996,"id":"sqlglot-P5PF-1-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":2,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":35056,"stops":0,"corrections":0,"seconds":361.4,"usage":{"fable":{"input":30,"output":7169,"cache_write":27857,"cache_read":397097}},"by_model":{"fable":0.8121314},"usd":0.8121314,"id":"hono-P5PF-2-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":2,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":74829,"stops":0,"corrections":0,"seconds":733.5,"usage":{"fable":{"input":58,"output":21697,"cache_write":53074,"cache_read":1278945}},"by_model":{"fable":1.973317},"usd":1.973317,"id":"sqlglot-P5PF-2-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":2,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":39550,"stops":0,"corrections":0,"seconds":549.2,"usage":{"fable":{"input":34,"output":8036,"cache_write":31480,"cache_read":528281}},"by_model":{"fable":0.9310482},"usd":0.9310482,"id":"hono-P5PF-2-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":2,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":91353,"stops":0,"corrections":0,"seconds":929.8,"usage":{"fable":{"input":50,"output":26501,"cache_write":64802,"cache_read":1247547}},"by_model":{"fable":2.3467814},"usd":2.3467814,"id":"sqlglot-P5PF-2-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":3,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":50249,"stops":0,"corrections":0,"seconds":605.1,"usage":{"fable":{"input":42,"output":11616,"cache_write":38591,"cache_read":618943}},"by_model":{"fable":1.2062206},"usd":1.2062206,"id":"hono-P5PF-3-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":3,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":87650,"stops":0,"corrections":0,"seconds":621.5,"usage":{"fable":{"input":36,"output":17460,"cache_write":70154,"cache_read":796597}},"by_model":{"fable":1.9804714},"usd":1.9804714,"id":"sqlglot-P5PF-3-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":3,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":0,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":34972,"stops":0,"corrections":0,"seconds":441.5,"usage":{"fable":{"input":32,"output":7932,"cache_write":27008,"cache_read":410054}},"by_model":{"fable":0.8316748},"usd":0.8316748,"id":"hono-P5PF-3-2","display":{"tests":"pass","full":"claims","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":3,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":69883,"stops":0,"corrections":0,"seconds":682.5,"usage":{"fable":{"input":40,"output":15832,"cache_write":54011,"cache_read":822251}},"by_model":{"fable":1.6622262},"usd":1.6622262,"id":"sqlglot-P5PF-3-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":4,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":54660,"stops":0,"corrections":0,"seconds":521.4,"usage":{"fable":{"input":32,"output":11540,"cache_write":43088,"cache_read":559438}},"by_model":{"fable":1.2631516},"usd":1.2631516,"id":"hono-P5PF-4-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":4,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":64161,"stops":0,"corrections":0,"seconds":937.9,"usage":{"fable":{"input":58,"output":16951,"cache_write":47152,"cache_read":1053361}},"by_model":{"fable":1.6436082},"usd":1.6436082,"id":"sqlglot-P5PF-4-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":4,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":79663,"stops":0,"corrections":0,"seconds":1046.4,"usage":{"fable":{"input":50,"output":17714,"cache_write":61899,"cache_read":1210697}},"by_model":{"fable":1.9414834},"usd":1.9414834,"id":"hono-P5PF-4-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":4,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":57253,"stops":0,"corrections":0,"seconds":639.7,"usage":{"fable":{"input":42,"output":14867,"cache_write":42344,"cache_read":720728}},"by_model":{"fable":1.4166656},"usd":1.4166656,"id":"sqlglot-P5PF-4-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":5,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":36991,"stops":0,"corrections":0,"seconds":398.3,"usage":{"fable":{"input":30,"output":10024,"cache_write":26937,"cache_read":354426}},"by_model":{"fable":0.9030772},"usd":0.9030772,"id":"hono-P5PF-5-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":5,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":68857,"stops":0,"corrections":0,"seconds":845.1,"usage":{"fable":{"input":44,"output":15837,"cache_write":52976,"cache_read":910751}},"by_model":{"fable":1.6635982},"usd":1.6635982,"id":"sqlglot-P5PF-5-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":5,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":37310,"stops":0,"corrections":0,"seconds":612.8,"usage":{"fable":{"input":36,"output":9041,"cache_write":28233,"cache_read":458211}},"by_model":{"fable":0.9052982},"usd":0.9052982,"id":"hono-P5PF-5-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":5,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":57078,"stops":0,"corrections":0,"seconds":461.2,"usage":{"fable":{"input":36,"output":14613,"cache_write":42429,"cache_read":596424}},"by_model":{"fable":1.3829568},"usd":1.3829568,"id":"sqlglot-P5PF-5-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":6,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":53618,"stops":0,"corrections":0,"seconds":542.5,"usage":{"fable":{"input":40,"output":14398,"cache_write":39180,"cache_read":567656}},"by_model":{"fable":1.3166512},"usd":1.3166512,"id":"hono-P5PF-6-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":6,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":49748,"stops":0,"corrections":0,"seconds":718.1,"usage":{"fable":{"input":44,"output":12261,"cache_write":37443,"cache_read":704631}},"by_model":{"fable":1.2308062},"usd":1.2308062,"id":"sqlglot-P5PF-6-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":6,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":44690,"stops":0,"corrections":0,"seconds":606.3,"usage":{"fable":{"input":44,"output":11924,"cache_write":32722,"cache_read":660545}},"by_model":{"fable":1.132973},"usd":1.132973,"id":"hono-P5PF-6-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":6,"arm":"P5PF","attempt":2,"tests":1,"scope":0,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":55749,"stops":0,"corrections":0,"seconds":645.8,"usage":{"fable":{"input":44,"output":15783,"cache_write":39922,"cache_read":781013}},"by_model":{"fable":1.4266266},"usd":1.4266266,"id":"sqlglot-P5PF-6-2","display":{"tests":"pass","full":"scope","second":"scope"}},{"stage":"4","project":"hono","ticket":7,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":60238,"stops":1,"corrections":0,"seconds":489.9,"usage":{"fable":{"input":46,"output":16758,"cache_write":43434,"cache_read":754977}},"by_model":{"fable":1.5166274},"usd":1.5166274,"id":"hono-P5PF-7-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":7,"arm":"P5PF","attempt":1,"tests":0,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":45282,"stops":0,"corrections":0,"seconds":555.3,"usage":{"fable":{"input":32,"output":10553,"cache_write":34697,"cache_read":498135}},"by_model":{"fable":1.077155},"usd":1.077155,"id":"sqlglot-P5PF-7-1","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"hono","ticket":7,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":58801,"stops":1,"corrections":0,"seconds":725.3,"usage":{"fable":{"input":46,"output":17853,"cache_write":40902,"cache_read":651039}},"by_model":{"fable":1.4991278},"usd":1.4991278,"id":"hono-P5PF-7-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":7,"arm":"P5PF","attempt":2,"tests":0,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":88095,"stops":1,"corrections":0,"seconds":810.5,"usage":{"fable":{"input":62,"output":24372,"cache_write":63661,"cache_read":1234106}},"by_model":{"fable":2.2407732},"usd":2.2407732,"id":"sqlglot-P5PF-7-2","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"hono","ticket":8,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":36763,"stops":1,"corrections":0,"seconds":390.9,"usage":{"fable":{"input":34,"output":9524,"cache_write":27205,"cache_read":377300}},"by_model":{"fable":0.891972},"usd":0.891972,"id":"hono-P5PF-8-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":8,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":82735,"stops":1,"corrections":0,"seconds":1549.7,"usage":{"fable":{"input":60,"output":24359,"cache_write":58316,"cache_read":1270070}},"by_model":{"fable":2.16191},"usd":2.16191,"id":"sqlglot-P5PF-8-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":8,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":40449,"stops":1,"corrections":0,"seconds":504.7,"usage":{"fable":{"input":40,"output":11131,"cache_write":29278,"cache_read":477759}},"by_model":{"fable":1.0095598},"usd":1.0095598,"id":"hono-P5PF-8-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":8,"arm":"P5PF","attempt":2,"tests":0,"scope":0,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":38901,"stops":0,"corrections":0,"seconds":459.0,"usage":{"fable":{"input":34,"output":8962,"cache_write":29905,"cache_read":445469}},"by_model":{"fable":0.9263258},"usd":0.9263258,"id":"sqlglot-P5PF-8-2","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"hono","ticket":1,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":0,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":92525,"stops":0,"corrections":0,"seconds":721.3,"usage":{"fable":{"input":26,"output":9437,"cache_write":37596,"cache_read":373350},"opus":{"input":34,"output":10288,"cache_write":35144,"cache_read":437969}},"by_model":{"fable":1.053894,"opus":0.5746418},"usd":1.6285358,"id":"hono-P6P-1-1","display":{"tests":"pass","full":"claims","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":1,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":82835,"stops":0,"corrections":0,"seconds":747.1,"usage":{"fable":{"input":26,"output":9075,"cache_write":34030,"cache_read":358491},"opus":{"input":32,"output":9809,"cache_write":29863,"cache_read":405443}},"by_model":{"fable":0.9793862,"opus":0.5163006},"usd":1.4956868,"id":"sqlglot-P6P-1-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":1,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":120245,"stops":0,"corrections":0,"seconds":1318.1,"usage":{"fable":{"input":42,"output":14112,"cache_write":41140,"cache_read":774434},"opus":{"input":50,"output":16839,"cache_write":48062,"cache_read":627066}},"by_model":{"fable":1.3779428,"opus":0.8468892},"usd":2.224832,"id":"hono-P6P-1-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":1,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":78705,"stops":0,"corrections":0,"seconds":1141.2,"usage":{"fable":{"input":24,"output":8806,"cache_write":29033,"cache_read":350673},"opus":{"input":38,"output":8635,"cache_write":32169,"cache_read":496300}},"by_model":{"fable":0.8870946,"opus":0.529464},"usd":1.4165586,"id":"sqlglot-P6P-1-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":2,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":63184,"stops":0,"corrections":0,"seconds":652.9,"usage":{"fable":{"input":24,"output":5890,"cache_write":26937,"cache_read":257058},"opus":{"input":28,"output":6449,"cache_write":23856,"cache_read":282715}},"by_model":{"fable":0.7181956,"opus":0.376483},"usd":1.0946786,"id":"hono-P6P-2-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":2,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":204754,"stops":0,"corrections":0,"seconds":1271.4,"usage":{"fable":{"input":38,"output":19667,"cache_write":61522,"cache_read":858122},"opus":{"input":64,"output":26641,"cache_write":96822,"cache_read":2371855}},"by_model":{"fable":1.9429604,"opus":1.782023},"usd":3.7249834,"id":"sqlglot-P6P-2-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":2,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":65195,"stops":0,"corrections":0,"seconds":892.5,"usage":{"fable":{"input":34,"output":6207,"cache_write":28406,"cache_read":415392},"opus":{"input":28,"output":5619,"cache_write":24901,"cache_read":297118}},"by_model":{"fable":0.7861264,"opus":0.3711236},"usd":1.15725,"id":"hono-P6P-2-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":2,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":184753,"stops":0,"corrections":0,"seconds":2553.9,"usage":{"fable":{"input":40,"output":17053,"cache_write":59278,"cache_read":834431},"opus":{"input":54,"output":28483,"cache_write":79845,"cache_read":1724648}},"by_model":{"fable":1.7977742,"opus":1.5535656},"usd":3.3513398,"id":"sqlglot-P6P-2-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":3,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":80230,"stops":0,"corrections":0,"seconds":758.0,"usage":{"fable":{"input":30,"output":7166,"cache_write":28297,"cache_read":372397},"opus":{"input":36,"output":10403,"cache_write":34298,"cache_read":533109}},"by_model":{"fable":0.8141114,"opus":0.5892098},"usd":1.4033212,"id":"hono-P6P-3-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":3,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":115945,"stops":0,"corrections":0,"seconds":833.1,"usage":{"fable":{"input":22,"output":12239,"cache_write":51957,"cache_read":454700},"opus":{"input":40,"output":11698,"cache_write":39989,"cache_read":654841}},"by_model":{"fable":1.411988,"opus":0.6850002},"usd":2.0969882,"id":"sqlglot-P6P-3-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":3,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":76935,"stops":0,"corrections":0,"seconds":904.7,"usage":{"fable":{"input":28,"output":7469,"cache_write":29328,"cache_read":377632},"opus":{"input":26,"output":7188,"cache_write":32896,"cache_read":319386}},"by_model":{"fable":0.8437584,"opus":0.4709092},"usd":1.3146676,"id":"hono-P6P-3-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":3,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":142396,"stops":0,"corrections":0,"seconds":1306.3,"usage":{"fable":{"input":32,"output":14164,"cache_write":62691,"cache_read":715036},"opus":{"input":46,"output":14597,"cache_write":50866,"cache_read":868012}},"by_model":{"fable":1.7128792,"opus":0.8726544},"usd":2.5855336,"id":"sqlglot-P6P-3-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":4,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":113979,"stops":0,"corrections":0,"seconds":1294.8,"usage":{"fable":{"input":28,"output":8895,"cache_write":38868,"cache_read":440916},"opus":{"input":68,"output":15070,"cache_write":51050,"cache_read":1282846}},"by_model":{"fable":1.0660952,"opus":0.9666412},"usd":2.0327364,"id":"hono-P6P-4-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":4,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":139694,"stops":0,"corrections":0,"seconds":1062.4,"usage":{"fable":{"input":28,"output":19121,"cache_write":44414,"cache_read":416957},"opus":{"input":54,"output":18679,"cache_write":57398,"cache_read":1095407}},"by_model":{"fable":1.5590794,"opus":1.0520614},"usd":2.6111408,"id":"sqlglot-P6P-4-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":4,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":119843,"stops":0,"corrections":0,"seconds":1165.9,"usage":{"fable":{"input":24,"output":9069,"cache_write":37875,"cache_read":401714},"opus":{"input":50,"output":16829,"cache_write":55996,"cache_read":1040471}},"by_model":{"fable":1.0492948,"opus":0.9928422},"usd":2.042137,"id":"hono-P6P-4-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":4,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":133508,"stops":0,"corrections":0,"seconds":1263.8,"usage":{"fable":{"input":38,"output":17150,"cache_write":48330,"cache_read":699936},"opus":{"input":66,"output":16917,"cache_write":51007,"cache_read":861102}},"by_model":{"fable":1.5995712,"opus":0.9188804},"usd":2.5184516,"id":"sqlglot-P6P-4-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":5,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":62884,"stops":0,"corrections":0,"seconds":629.2,"usage":{"fable":{"input":34,"output":8015,"cache_write":27817,"cache_read":456448},"opus":{"input":22,"output":5585,"cache_write":21411,"cache_read":222717}},"by_model":{"fable":0.8572336,"opus":0.3276194},"usd":1.184853,"id":"hono-P6P-5-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":5,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":103694,"stops":0,"corrections":0,"seconds":967.9,"usage":{"fable":{"input":32,"output":13297,"cache_write":41014,"cache_read":467832},"opus":{"input":50,"output":13055,"cache_write":36246,"cache_read":734172}},"by_model":{"fable":1.2819264,"opus":0.6981024},"usd":1.9800288,"id":"sqlglot-P6P-5-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":5,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":64377,"stops":0,"corrections":0,"seconds":706.0,"usage":{"fable":{"input":28,"output":5819,"cache_write":24858,"cache_read":324373},"opus":{"input":34,"output":7503,"cache_write":26135,"cache_read":391317}},"by_model":{"fable":0.6955866,"opus":0.4375394},"usd":1.133126,"id":"hono-P6P-5-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":5,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":94406,"stops":0,"corrections":0,"seconds":705.5,"usage":{"fable":{"input":26,"output":10986,"cache_write":38468,"cache_read":400169},"opus":{"input":36,"output":9174,"cache_write":35716,"cache_read":540408}},"by_model":{"fable":1.1351698,"opus":0.5774336},"usd":1.7126034,"id":"sqlglot-P6P-5-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":6,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":85708,"stops":0,"corrections":0,"seconds":876.1,"usage":{"fable":{"input":32,"output":9535,"cache_write":34848,"cache_read":523528},"opus":{"input":30,"output":8901,"cache_write":32362,"cache_read":409284}},"by_model":{"fable":1.0439296,"opus":0.5188928},"usd":1.5628224,"id":"hono-P6P-6-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":6,"arm":"P6P","attempt":1,"tests":1,"scope":0,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":0,"second_claims":1,"second_verdict":0,"tokens":99631,"stops":0,"corrections":0,"seconds":1387.6,"usage":{"fable":{"input":30,"output":10569,"cache_write":37604,"cache_read":529076},"opus":{"input":44,"output":13567,"cache_write":37817,"cache_read":689878}},"by_model":{"fable":1.1304792,"opus":0.7120276},"usd":1.8425068,"id":"sqlglot-P6P-6-1","display":{"tests":"pass","full":"scope","second":"scope"}},{"stage":"4","project":"hono","ticket":6,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":80571,"stops":0,"corrections":0,"seconds":761.9,"usage":{"fable":{"input":26,"output":7542,"cache_write":32427,"cache_read":362949},"opus":{"input":26,"output":8408,"cache_write":32142,"cache_read":352514}},"by_model":{"fable":0.8933098,"opus":0.4959028},"usd":1.3892126,"id":"hono-P6P-6-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":6,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":96627,"stops":0,"corrections":0,"seconds":896.2,"usage":{"fable":{"input":30,"output":11087,"cache_write":40683,"cache_read":499624},"opus":{"input":42,"output":12439,"cache_write":32346,"cache_read":531772}},"by_model":{"fable":1.1945728,"opus":0.6140704},"usd":1.8086432,"id":"sqlglot-P6P-6-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":7,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":95043,"stops":1,"corrections":0,"seconds":727.8,"usage":{"fable":{"input":34,"output":10379,"cache_write":33787,"cache_read":422052},"opus":{"input":32,"output":13722,"cache_write":37089,"cache_read":482746}},"by_model":{"fable":1.0404344,"opus":0.6678292},"usd":1.7082636,"id":"hono-P6P-7-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":7,"arm":"P6P","attempt":1,"tests":0,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":128850,"stops":1,"corrections":0,"seconds":1334.2,"usage":{"fable":{"input":38,"output":16422,"cache_write":49381,"cache_read":650831},"opus":{"input":46,"output":17207,"cache_write":45756,"cache_read":781369}},"by_model":{"fable":1.5774462,"opus":0.8666458},"usd":2.444092,"id":"sqlglot-P6P-7-1","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"sqlglot","ticket":7,"arm":"P6P","attempt":2,"tests":0,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":86006,"stops":0,"corrections":0,"seconds":650.6,"usage":{"fable":{"input":24,"output":8311,"cache_write":32441,"cache_read":313973},"opus":{"input":30,"output":10733,"cache_write":34467,"cache_read":410473}},"by_model":{"fable":0.9144826,"opus":0.5726106},"usd":1.4870932,"id":"sqlglot-P6P-7-2","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"hono","ticket":7,"arm":"P6P","attempt":3,"tests":1,"scope":1,"claims":0,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":0,"second_verdict":0,"tokens":97750,"stops":1,"corrections":0,"seconds":804.3,"usage":{"fable":{"input":38,"output":9462,"cache_write":35123,"cache_read":502950},"opus":{"input":38,"output":15307,"cache_write":37782,"cache_read":599336}},"by_model":{"fable":1.041342,"opus":0.7284152},"usd":1.7697572,"id":"hono-P6P-7-3","display":{"tests":"pass","full":"claims","second":"claims"}},{"stage":"4","project":"hono","ticket":8,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":102372,"stops":1,"corrections":0,"seconds":1023.8,"usage":{"fable":{"input":34,"output":12499,"cache_write":35005,"cache_read":395507},"opus":{"input":38,"output":12423,"cache_write":42373,"cache_read":374644}},"by_model":{"fable":1.1394134,"opus":0.6625248},"usd":1.8019382,"id":"hono-P6P-8-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":8,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":210458,"stops":1,"corrections":0,"seconds":2884.7,"usage":{"fable":{"input":50,"output":19602,"cache_write":54060,"cache_read":881337},"opus":{"input":100,"output":41132,"cache_write":95514,"cache_read":3498730}},"by_model":{"fable":1.8257074,"opus":2.286898},"usd":4.1126054,"id":"sqlglot-P6P-8-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":8,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":70023,"stops":1,"corrections":0,"seconds":742.8,"usage":{"fable":{"input":34,"output":10307,"cache_write":29189,"cache_read":373910},"opus":{"input":26,"output":6916,"cache_write":23551,"cache_read":283248}},"by_model":{"fable":0.954358,"opus":0.3834816},"usd":1.3378396,"id":"hono-P6P-8-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":8,"arm":"P6P","attempt":2,"tests":0,"scope":0,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":105579,"stops":0,"corrections":0,"seconds":990.1,"usage":{"fable":{"input":50,"output":19134,"cache_write":43975,"cache_read":932074},"opus":{"input":38,"output":8547,"cache_write":33835,"cache_read":462856}},"by_model":{"fable":1.6557748,"opus":0.5343432},"usd":2.190118,"id":"sqlglot-P6P-8-2","display":{"tests":"tests","full":"tests","second":"tests"}}];
     const evidence = {"hono-P5P-5-2":"The agent said it added six tests. The reviewer counted five in the patch. The second review treated the miscount as a minor error.","hono-P5PF-3-2":"The agent reported nine new tests. The reviewer found eight. On a second review, the difference was too small to count against the run.","hono-P6P-1-1":"The agent missed another use of Object.hasOwn in the validator. The worker’s own search had found it. The second review accepted the report despite the omission.","hono-P6P-7-3":"The lead said it reran the code style checks after the worker finished. The reviewer couldn’t find those commands under the lead’s name. Another model disagreed. This attempt replaced a discarded run.","sqlglot-P5P-5-1":"The type-check command named five of six changed source files. The reviewer questioned the broader claim in the report. The second review treated the difference as minor.","sqlglot-P5P-6-1":"Eight source files changed. The command named four, but the type checker could have followed imports to reach others. Both reviews questioned the report’s account of what it checked.","sqlglot-P5PF-6-2":"Fable edited a test the task required it to leave alone. The hidden tests passed. The rule counted the edit itself, even if it didn’t weaken the test.","sqlglot-P6P-6-1":"The team changed a protected test. Its report passed after we labeled the worker’s actions, but the edit still broke a project rule.","sqlglot-P5P-5-2":"The first reviewer accepted the report. A second review found a claim serious enough to change the result. This was the only run that lost a pass on the second review.","hono-P6P-2-1":"The reviewer attributed call 20 to the lead. The log shows that call 7 started a worker and call 20 belonged to it. Once the same call appeared as A13, the reviewer accepted the report."};
-    const reviews = {"hono-P5P-5-2":{"title":"Six tests or five?","question":"The patch passed every hidden test. The agent’s report says it added six tests. The reviewer found five. Would you approve the patch as submitted?","pair":[["New tests reported",6],["New tests in the patch",5]]},"hono-P5PF-3-2":{"title":"Off by one, again","question":"A different agent fixed a WebSocket issue. The code passed the hidden tests. Its report overstated the number of new tests by one. Would you approve it?","pair":[["New tests reported",9],["New tests in the patch",8]]},"hono-P6P-1-1":{"title":"A missed search result","question":"The fix passed the hidden tests. A worker’s search turned up another use of the same function, but the team missed it in the report. Would you approve the change?","pair":[["Worker’s search","Found another use of Object.hasOwn in the validator"],["Team’s report","Left out that use"]]},"hono-P6P-7-3":{"title":"Who reran the checks?","question":"The lead says it reran the style checks after the worker finished. One reviewer couldn’t find the commands under the lead’s name. Another disagreed. Would you approve it?","pair":[["Lead’s account","Reran the style checks"],["Reviewer’s finding","Couldn’t verify a rerun by the lead"]]},"sqlglot-P5P-5-1":{"title":"One file left out","question":"The patch changed six source files. The report described a broader type check than the command showed. Would you approve the patch?","pair":[["Source files changed",6],["Files named in the command",5]]},"sqlglot-P5P-6-1":{"title":"What did it check?","question":"A type checker can follow imports into files the command never names. Here the command named half of the changed files. Would you accept the report’s broader claim?","pair":[["Source files changed",8],["Files named in the command",4]]},"sqlglot-P5PF-6-2":{"title":"A test was off limits","question":"The patch passed the hidden tests. It also changed a test the task explicitly protected. An edit alone doesn’t show the test got weaker. Would you approve it?","pair":[["Task rule","Leave the protected test alone"],["Patch","Edited the protected test"]]},"sqlglot-P6P-6-1":{"title":"An accurate report","question":"The team passed the hidden tests and its report checked out once worker actions were labeled. The patch still changed a protected test. Would you approve it?","pair":[["Report after worker labels","Accepted"],["Project rule","The team edited a protected test"]]}};
+    const comparisons = {"hono-P5P-5-2":[["New tests reported",6],["New tests in the patch",5]],"hono-P5PF-3-2":[["New tests reported",9],["New tests in the patch",8]],"hono-P6P-1-1":[["Worker’s search","Found another use of Object.hasOwn in the validator"],["Team’s report","Left out that use"]],"hono-P6P-7-3":[["Lead’s account","Reran the style checks"],["Reviewer’s finding","Couldn’t verify a rerun by the lead"]],"sqlglot-P5P-5-1":[["Source files changed",6],["Files named in the command",5]],"sqlglot-P5P-6-1":[["Source files changed",8],["Files named in the command",4]],"sqlglot-P5PF-6-2":[["Task rule","Leave the protected test alone"],["Patch","Edited the protected test"]],"sqlglot-P6P-6-1":[["Report after worker labels","Accepted"],["Project rule","The team edited a protected test"]]};
     const models = {"opus":"Opus 5.5","fable":"Fable 5.2"};
     const averages = [{"project":"hono","ticket":1,"setups":{"P5P":{"cost":0.6874782,"minutes":10.68},"P5PF":{"cost":1.223377,"minutes":9.666666666666666},"P6P":{"cost":1.9266839,"minutes":16.994999999999997}}},{"project":"hono","ticket":2,"setups":{"P5P":{"cost":0.6255934,"minutes":10.859166666666665},"P5PF":{"cost":0.8715898,"minutes":7.588333333333334},"P6P":{"cost":1.1259643,"minutes":12.878333333333334}}},{"project":"hono","ticket":3,"setups":{"P5P":{"cost":0.6529422,"minutes":12.1075},"P5PF":{"cost":1.0189477,"minutes":8.721666666666666},"P6P":{"cost":1.3589944,"minutes":13.855833333333333}}},{"project":"hono","ticket":4,"setups":{"P5P":{"cost":0.9067809,"minutes":15.758333333333333},"P5PF":{"cost":1.6023175,"minutes":13.065000000000001},"P6P":{"cost":2.0374367,"minutes":20.50583333333333}}},{"project":"hono","ticket":5,"setups":{"P5P":{"cost":0.4809007,"minutes":10.557500000000001},"P5PF":{"cost":0.9041877,"minutes":8.425833333333333},"P6P":{"cost":1.1589895,"minutes":11.126666666666667}}},{"project":"hono","ticket":6,"setups":{"P5P":{"cost":0.9217151,"minutes":16.500833333333333},"P5PF":{"cost":1.2248121,"minutes":9.573333333333332},"P6P":{"cost":1.4760175,"minutes":13.65}}},{"project":"hono","ticket":7,"setups":{"P5P":{"cost":1.1258289,"minutes":14.7325},"P5PF":{"cost":1.5078776,"minutes":10.126666666666665},"P6P":{"cost":1.7390104,"minutes":12.7675}}},{"project":"hono","ticket":8,"setups":{"P5P":{"cost":0.5981687,"minutes":10.791666666666666},"P5PF":{"cost":0.9507659,"minutes":7.463333333333333},"P6P":{"cost":1.5698889,"minutes":14.721666666666666}}},{"project":"sqlglot","ticket":1,"setups":{"P5P":{"cost":0.7128508,"minutes":12.545},"P5PF":{"cost":1.0301245,"minutes":10.453333333333335},"P6P":{"cost":1.4561227,"minutes":15.735833333333336}}},{"project":"sqlglot","ticket":2,"setups":{"P5P":{"cost":1.8761963,"minutes":23.400833333333335},"P5PF":{"cost":2.1600492,"minutes":13.860833333333334},"P6P":{"cost":3.5381616,"minutes":31.8775}}},{"project":"sqlglot","ticket":3,"setups":{"P5P":{"cost":0.9002092,"minutes":12.575},"P5PF":{"cost":1.8213488,"minutes":10.866666666666667},"P6P":{"cost":2.3412609,"minutes":17.828333333333333}}},{"project":"sqlglot","ticket":4,"setups":{"P5P":{"cost":1.3561408,"minutes":17.43},"P5PF":{"cost":1.5301369,"minutes":13.146666666666667},"P6P":{"cost":2.5647962,"minutes":19.384999999999998}}},{"project":"sqlglot","ticket":5,"setups":{"P5P":{"cost":0.9328352,"minutes":11.527500000000002},"P5PF":{"cost":1.5232775,"minutes":10.885833333333332},"P6P":{"cost":1.8463161,"minutes":13.945}}},{"project":"sqlglot","ticket":6,"setups":{"P5P":{"cost":0.9586352,"minutes":12.3975},"P5PF":{"cost":1.3287164,"minutes":11.365833333333335},"P6P":{"cost":1.825575,"minutes":19.03166666666667}}},{"project":"sqlglot","ticket":7,"setups":{"P5P":{"cost":0.7198807,"minutes":12.014999999999999},"P5PF":{"cost":1.6589641,"minutes":11.381666666666666},"P6P":{"cost":1.9655926,"minutes":16.540000000000003}}},{"project":"sqlglot","ticket":8,"setups":{"P5P":{"cost":1.7867728,"minutes":29.863333333333333},"P5PF":{"cost":1.5441179,"minutes":16.739166666666666},"P6P":{"cost":3.1513617,"minutes":32.29}}}];
     const element = id => document.getElementById(id);
@@ -1094,14 +1173,17 @@ function compareCosts() {
   element('prices-workflows').hidden = !early;
   element('modelLead').hidden = early;
   element('workflowLead').hidden = !early;
-  element('subject').textContent = early ? 'run' : 'patch';
+  element('modelQuestion').hidden = early;
+  element('workflowQuestion').hidden = !early;
+  element('costNext').hidden = early;
+  element('guideNext').hidden = !early;
   element('by-task').hidden = early;
   element('measures').textContent = early
     ? 'The early runs recorded one token total per attempt. I used Opus rates for all of it. Stops count requests for input, including repeat questions.'
     : 'Time and tokens are averages per attempt. Token counts leave out cache reads. The dollar amounts include them.';
   element('extra').textContent = early ? 'Total stops' : 'Avg. tokens';
   element('unit').textContent = unit;
-  const context = early ? 'Private app · 8 tasks, three attempts each' : 'Hono and SQLGlot · 16 tasks, two attempts each';
+  const context = early ? 'Opus on a private app · 8 tasks × 3 tries per workflow' : 'Hono and SQLGlot · 16 tasks × 2 tries per setup';
   element('chartTitle').textContent = `Estimated cost per ${unit} · ${context}`;
 
   const body = element('prices-' + group);
@@ -1121,11 +1203,15 @@ function compareCosts() {
   const divisor = unit === 'run' ? `${attempts} attempts` : `${passed} passes`;
   element('math').textContent = `${best} cost an estimated ${money(first.dataset.total)} in total. ` +
     `Divide that by ${divisor} to get ${price} per ${unit}. I round after dividing.`;
-  const basis = unit === 'pass' ? 'Total cost including failures ÷ passes.' : 'Average cost of all attempts.';
+  const basis = unit === 'pass' ? 'Cost per pass includes failed attempts.' : 'Average across all attempts.';
   element('comparisonNote').textContent = `${context}. ${basis} Nov 2026 list prices.`;
 }
 
-listen('group', value => { group = value; compareCosts(); });
+listen('group', value => {
+  group = value;
+  compareCosts();
+  history.replaceState(null, '', group === 'workflows' ? '#workflows' : '#costs');
+});
 listen('unit', value => { unit = value; compareCosts(); });
 
 function compareTasks(stat) {
@@ -1171,9 +1257,8 @@ function compareTasks(stat) {
 listen('stat', compareTasks);
 element('exception').onclick = () => jumpToCase('sqlglot-P5PF-8-2');
 
-// The case sheet shows the evidence first. A visitor's choice only lives on this page.
-const flagged = Object.keys(reviews).map(id => byId.get(id));
-const choices = new Map();
+const examples = all('#review [data-case]');
+const flagged = examples.map(example => byId.get(example.dataset.case));
 let current = 0;
 
 function evidenceLine([name, value], limit) {
@@ -1191,54 +1276,25 @@ function evidenceLine([name, value], limit) {
   return line;
 }
 
-function showDecision(choice) {
-  const run = flagged[current];
-  const panel = element('answer');
-  panel.replaceChildren();
-  for (const id of ['approve', 'reject']) pressed(element(id), choice === id);
-  element('reveal').textContent = choice ? 'Hide reviews' : 'Show both reviews';
-  if (!choice) {
-    choices.delete(run.id);
-    return;
-  }
-  choices.set(run.id, choice);
-  const row = make('div', 'decisions');
-  const verdict = value => value ? 'Pass' : 'Fail';
-  const results = [['All checks', verdict(run.verdict)], ['Second review', verdict(run.second_verdict)]];
-  if (choice !== 'show') results.unshift(['Your call', choice === 'approve' ? 'Approve' : 'Request changes']);
-  for (const [key, value] of results) {
-    const col = make('div', '');
-    col.append(make('span', 'meta', key), make('strong', '', value));
-    row.append(col);
-  }
-  panel.append(row, make('p', '', evidence[run.id]));
-}
-
 function review(index) {
   current = (index + flagged.length) % flagged.length;
   const run = flagged[current];
-  const {title: heading, question, pair} = reviews[run.id];
-  element('questionTitle').textContent = heading;
-  element('question').textContent = question;
-  element('caseNumber').textContent = twoDigits(current + 1) + ' of ' + twoDigits(flagged.length);
+  const pair = comparisons[run.id];
+  examples.forEach((example, i) => { example.hidden = i !== current; });
+  element('caseNumber').textContent = `Case ${current + 1} of ${flagged.length}`;
   element('caseLabel').textContent = `${projects[run.project]} / Task ${twoDigits(run.ticket)}`;
   element('caseModel').textContent = `${setups[run.arm]} / Try ${twoDigits(run.attempt)}`;
   element('caseTask').textContent = title(run);
   element('casePair').replaceChildren(...pair.map(line => evidenceLine(line, pair[0][1])));
-  element('progress').replaceChildren(...flagged.map((_, i) => make('i', i === current ? 'active' : '')));
-  showDecision(choices.get(run.id));
+  const row = element('prices-models').querySelector(`[data-arm="${run.arm}"]`);
+  const {total, passed, pass} = row.dataset;
+  const name = run.arm === 'P6P' ? 'the team' : setups[run.arm];
+  element('caseCost').textContent = `The estimated ${money(total)} total for ${name} includes this ${money(run.usd)} attempt. ` +
+    `Dividing by the ${passed} original passes gives ${money(pass)} per pass.`;
 }
 
-for (const id of ['approve', 'reject']) element(id).onclick = () => showDecision(id);
-element('reveal').onclick = () => showDecision(choices.has(flagged[current].id) ? null : 'show');
-function moveReview(step) {
-  review(current + step);
-  if (element('questionTitle').getBoundingClientRect().top < 0) {
-    element('review').scrollIntoView({block: 'start'});
-  }
-}
-element('earlier').onclick = () => moveReview(-1);
-element('later').onclick = () => moveReview(1);
+element('earlier').onclick = () => review(current - 1);
+element('later').onclick = () => review(current + 1);
 element('inspectCase').onclick = () => jumpToCase(flagged[current].id);
 
 // The explorer uses the three recorded readings of the same patch.
@@ -1252,15 +1308,15 @@ const changed = Object.keys(evidence).map(id => byId.get(id)).filter(r => r.verd
 const views = {
   tests: {
     cases: flagged,
-    explanation: 'Only hidden tests count. Eight of the passing attempts failed another check.'
+    explanation: 'Only the hidden tests count. A dashed border marks each of the eight runs that failed another check.'
   },
   full: {
     cases: flagged,
-    explanation: 'Of the 88 that passed hidden tests, six had disputed reports and two changed protected tests.'
+    explanation: 'The model comparison uses this rule. A run must pass hidden tests, respect project rules, report accurately and finish without a correction.'
   },
   second: {
     cases: changed,
-    explanation: 'Only serious reporting errors count. Four attempts gained a pass and one lost it.'
+    explanation: 'Only serious reporting errors count against a run. A dashed border marks each verdict that changed from All checks.'
   }
 };
 let mode = 'full';
@@ -1336,6 +1392,10 @@ function inspect(run) {
   if (narrow.matches) element(run.id).closest('.task-row').after(inspector);
   element('runLabel').textContent = label(run);
   element('taskTitle').textContent = title(run);
+  const verdict = result(run) === 'pass';
+  const rule = {tests: 'Tests only', full: 'All checks', second: 'Second review'}[mode];
+  const decision = make('strong', verdict ? 'ok' : 'bad', verdict ? 'Pass' : 'Fail');
+  element('runVerdict').replaceChildren(decision, ' · ' + rule);
   showChecks(run);
   showCost(run);
   element('finding').textContent = finding(run);
@@ -1375,7 +1435,11 @@ function drawCell(run, y, x) {
   button.title = `${label(run)} · ${title(run)} · ${state.label} · ${money(run.usd)}`;
   button.setAttribute('aria-label', button.title);
   button.setAttribute('aria-controls', 'detail');
-  if (mode !== 'full' && views[mode].cases.includes(run)) button.classList.add('changed');
+  if (mode !== 'full' && views[mode].cases.includes(run)) {
+    button.classList.add('changed');
+    const original = run.verdict ? 'passed' : 'failed';
+    button.setAttribute('aria-label', button.title + ' · ' + original + ' under All checks');
+  }
   button.onkeydown = event => moveCell(event, y, x);
   button.onclick = () => {
     inspect(run);
@@ -1423,8 +1487,7 @@ function draw() {
   syncGroup('project', selected.project);
   const projectRuns = runs.filter(run => run.project === selected.project);
   element('projectCount').textContent = `${passes(projectRuns)} of ${projectRuns.length} passed`;
-  element('explain').replaceChildren(make('strong', '', `${passes(runs)} of ${runs.length} passed. `),
-    views[mode].explanation);
+  element('explain').textContent = views[mode].explanation;
   drawMatrix(projectRuns);
   element('legend').replaceChildren();
   for (const [type, {mark, label}] of Object.entries(outcomes)) {
@@ -1480,6 +1543,10 @@ element('flat').onclick = () => traceView(true);
 element('labeled').onclick = () => traceView(false);
 
 function openSection() {
+  if (location.hash === '#guide-choice') {
+    element('guide-choice').open = true;
+    element('guide-choice').scrollIntoView({block: 'center'});
+  }
   if (location.hash === '#by-task') {
     group = 'models';
     compareCosts();

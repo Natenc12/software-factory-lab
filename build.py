@@ -5,6 +5,7 @@ import base64
 import html
 import io
 import json
+import re
 
 from audit import ARMS, ROOT, final, read, score
 from costs import (
@@ -19,7 +20,7 @@ from costs import (
     summarize,
     task_averages,
 )
-from trace_view import tool_calls
+from trace_view import projected_calls, tool_calls
 
 
 def display(r, mode):
@@ -96,7 +97,8 @@ def price_rows(groups):
             unit = "tokens" if name == "models" else "stops"
             width = item["pass"] / limit * 100
             rows.append(
-                f'<tr data-run="{item["run"]}" data-pass="{item["pass"]}" data-total="{item["total"]}" '
+                f'<tr data-arm="{item["arm"]}" data-run="{item["run"]}" data-pass="{item["pass"]}" '
+                f'data-total="{item["total"]}" '
                 f'data-attempts="{item["runs"]}" data-passed="{item["passed"]}">'
                 f'<th scope="row"><span>{item["name"]}</span>'
                 f'<small class="compact">{minutes} · {extra} {unit}</small></th>'
@@ -117,6 +119,48 @@ def rates_table():
     return "".join(rows)
 
 
+def case_examples(data, reviews):
+    flagged = {r["id"]: r for r in data if r["tests"] and not r["verdict"]}
+    if reviews.keys() != flagged.keys():
+        raise ValueError("Review examples must cover exactly the eight flagged runs")
+    articles = []
+    for ident, note in reviews.items():
+        run = flagged[ident]
+        hidden = ' hidden="hidden"' if articles else ""
+        lines = [
+            f'<article data-case="{ident}"{hidden}>',
+            f"<h3>{html.escape(note['title'])}</h3>",
+        ]
+        for field, label, reason in (
+            ("verdict", "Original review", "original"),
+            ("second_verdict", "Second review", "second"),
+        ):
+            if not note.get(reason, "").strip():
+                raise ValueError(f"Missing {label} explanation for {ident}")
+            status, verdict = ("ok", "Pass") if run[field] else ("bad", "Fail")
+            lines.append(
+                f'<div data-score="{field}"><span>{label}</span><strong class="{status}">{verdict}</strong>'
+                f"<p>{html.escape(note[reason])}</p></div>"
+            )
+        lines.append("</article>")
+        articles.append("\n".join(lines))
+    return "\n".join(articles)
+
+
+def recorded_labels():
+    """Pair the two renderings of the same Hono calls in their recorded order."""
+    before, after = projected_calls()
+    labels = r"^ *([A-Z]?\d+)\. "
+    mapping = dict(
+        zip(re.findall(labels, before, re.MULTILINE), re.findall(labels, after, re.MULTILINE), strict=True)
+    )
+    actions = {"7": "Lead starts a worker", "20": "Worker runs the command", "24": "Lead resumes work"}
+    return "".join(
+        f'<tr><th scope="row">{description}</th><td>{number}</td><td>{mapping[number]}</td></tr>'
+        for number, description in actions.items()
+    )
+
+
 def report(rows):
     def source(name):
         return (WEB / name).read_text(encoding="utf-8")
@@ -124,8 +168,6 @@ def report(rows):
     evidence = json.loads(source("cases.json"))
     reviews = json.loads(source("reviews.json"))
     data = prepare(final(rows), evidence)
-    if set(reviews) != {r["id"] for r in data if r["tests"] and not r["verdict"]}:
-        raise ValueError("Review prompts must cover exactly the eight flagged runs")
     groups = compare(rows)
     # Keep Decimal precision in the calculations and CSV. Only the chart needs JS numbers.
     for run in data:
@@ -150,13 +192,17 @@ def report(rows):
     lead = (
         f"Opus and Fable each passed <strong>{opus['passed']} of {opus['runs']} runs</strong>. "
         f"Opus cost an estimated <strong>{saving:.0%} less</strong>. "
-        f"Fable was {speed:.1f} minutes faster per run."
+        f"Fable finished {speed:.1f} minutes faster on average."
     )
+    checklist = next(g for g in groups["workflows"] if g["arm"] == "P2")
     workflow_lead = (
-        f"The one-page guide cost the least and passed the most runs "
-        f"on the private app, <strong>{guide['passed']} of {guide['runs']}</strong>. "
-        f"Agents paused for input only {guide['stops']} times."
+        f"On a private app, the one-page guide cost the least and passed the most runs "
+        f"(<strong>{guide['passed']} of {guide['runs']}</strong>). Opus asked for input "
+        f"{guide['stops']} times with the guide and {checklist['stops']} times with the long checklist."
     )
+    scores = {
+        mode: sum(row["display"][mode] == "pass" for row in data) for mode in ("tests", "full", "second")
+    }
     flat = tool_calls(ROOT / "examples", flat=True)
     trace = tool_calls(ROOT / "examples").split("\n\n")[-1]
     return (
@@ -164,6 +210,10 @@ def report(rows):
         .replace("__PRESS__", source("press.svg").replace("__PRICE__", f"${opus['pass']:.2f}"))
         .replace("__LEAD__", lead)
         .replace("__WORKFLOW_LEAD__", workflow_lead)
+        .replace("__TEST_COUNT__", f"{scores['tests']}/{len(data)}")
+        .replace("__FULL_COUNT__", f"{scores['full']}/{len(data)}")
+        .replace("__SECOND_COUNT__", f"{scores['second']}/{len(data)}")
+        .replace("__RECORDED_LABELS__", recorded_labels())
         .replace("__TABLE__", price_rows(groups))
         .replace("__RATES__", rates_table())
         .replace("__TRACE__", html.escape(trace).replace("-&gt;", "→"))
@@ -172,7 +222,8 @@ def report(rows):
         .replace("__CSS__", source("style.css"))
         .replace("__JS__", source("report.js"))
         .replace("__EVIDENCE__", inline(evidence))
-        .replace("__REVIEWS__", inline(reviews))
+        .replace("__EXAMPLES__", case_examples(data, reviews))
+        .replace("__PAIRS__", inline({key: item["pair"] for key, item in reviews.items()}))
         .replace("__MODELS__", inline(MODELS))
         .replace("__AVERAGES__", inline(averages))
         .replace("__DATA__", inline(data))

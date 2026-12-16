@@ -1,6 +1,6 @@
 # When the tests and the reviewer disagree
 
-[Judge a case](https://natenc12.github.io/software-factory-lab/#review) · [Inspect all 96 runs](https://natenc12.github.io/software-factory-lab/#runs) · [Scoring rules](METHOD.md#what-counted-as-a-pass) · [Back to the study](README.md)
+[Compare the two reviews](https://natenc12.github.io/software-factory-lab/#review) · [Inspect all 96 runs](https://natenc12.github.io/software-factory-lab/#runs) · [Scoring rules](METHOD.md#what-counted-as-a-pass) · [Back to the study](README.md)
 
 ## Six tests or five?
 

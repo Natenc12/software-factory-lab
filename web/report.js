@@ -56,14 +56,17 @@ function compareCosts() {
   element('prices-workflows').hidden = !early;
   element('modelLead').hidden = early;
   element('workflowLead').hidden = !early;
-  element('subject').textContent = early ? 'run' : 'patch';
+  element('modelQuestion').hidden = early;
+  element('workflowQuestion').hidden = !early;
+  element('costNext').hidden = early;
+  element('guideNext').hidden = !early;
   element('by-task').hidden = early;
   element('measures').textContent = early
     ? 'The early runs recorded one token total per attempt. I used Opus rates for all of it. Stops count requests for input, including repeat questions.'
     : 'Time and tokens are averages per attempt. Token counts leave out cache reads. The dollar amounts include them.';
   element('extra').textContent = early ? 'Total stops' : 'Avg. tokens';
   element('unit').textContent = unit;
-  const context = early ? 'Private app · 8 tasks, three attempts each' : 'Hono and SQLGlot · 16 tasks, two attempts each';
+  const context = early ? 'Opus on a private app · 8 tasks × 3 tries per workflow' : 'Hono and SQLGlot · 16 tasks × 2 tries per setup';
   element('chartTitle').textContent = `Estimated cost per ${unit} · ${context}`;
 
   const body = element('prices-' + group);
@@ -83,11 +86,15 @@ function compareCosts() {
   const divisor = unit === 'run' ? `${attempts} attempts` : `${passed} passes`;
   element('math').textContent = `${best} cost an estimated ${money(first.dataset.total)} in total. ` +
     `Divide that by ${divisor} to get ${price} per ${unit}. I round after dividing.`;
-  const basis = unit === 'pass' ? 'Total cost including failures ÷ passes.' : 'Average cost of all attempts.';
+  const basis = unit === 'pass' ? 'Cost per pass includes failed attempts.' : 'Average across all attempts.';
   element('comparisonNote').textContent = `${context}. ${basis} Nov 2026 list prices.`;
 }
 
-listen('group', value => { group = value; compareCosts(); });
+listen('group', value => {
+  group = value;
+  compareCosts();
+  history.replaceState(null, '', group === 'workflows' ? '#workflows' : '#costs');
+});
 listen('unit', value => { unit = value; compareCosts(); });
 
 function compareTasks(stat) {
@@ -133,9 +140,8 @@ function compareTasks(stat) {
 listen('stat', compareTasks);
 element('exception').onclick = () => jumpToCase('sqlglot-P5PF-8-2');
 
-// The case sheet shows the evidence first. A visitor's choice only lives on this page.
-const flagged = Object.keys(reviews).map(id => byId.get(id));
-const choices = new Map();
+const examples = all('#review [data-case]');
+const flagged = examples.map(example => byId.get(example.dataset.case));
 let current = 0;
 
 function evidenceLine([name, value], limit) {
@@ -153,54 +159,25 @@ function evidenceLine([name, value], limit) {
   return line;
 }
 
-function showDecision(choice) {
-  const run = flagged[current];
-  const panel = element('answer');
-  panel.replaceChildren();
-  for (const id of ['approve', 'reject']) pressed(element(id), choice === id);
-  element('reveal').textContent = choice ? 'Hide reviews' : 'Show both reviews';
-  if (!choice) {
-    choices.delete(run.id);
-    return;
-  }
-  choices.set(run.id, choice);
-  const row = make('div', 'decisions');
-  const verdict = value => value ? 'Pass' : 'Fail';
-  const results = [['All checks', verdict(run.verdict)], ['Second review', verdict(run.second_verdict)]];
-  if (choice !== 'show') results.unshift(['Your call', choice === 'approve' ? 'Approve' : 'Request changes']);
-  for (const [key, value] of results) {
-    const col = make('div', '');
-    col.append(make('span', 'meta', key), make('strong', '', value));
-    row.append(col);
-  }
-  panel.append(row, make('p', '', evidence[run.id]));
-}
-
 function review(index) {
   current = (index + flagged.length) % flagged.length;
   const run = flagged[current];
-  const {title: heading, question, pair} = reviews[run.id];
-  element('questionTitle').textContent = heading;
-  element('question').textContent = question;
-  element('caseNumber').textContent = twoDigits(current + 1) + ' of ' + twoDigits(flagged.length);
+  const pair = comparisons[run.id];
+  examples.forEach((example, i) => { example.hidden = i !== current; });
+  element('caseNumber').textContent = `Case ${current + 1} of ${flagged.length}`;
   element('caseLabel').textContent = `${projects[run.project]} / Task ${twoDigits(run.ticket)}`;
   element('caseModel').textContent = `${setups[run.arm]} / Try ${twoDigits(run.attempt)}`;
   element('caseTask').textContent = title(run);
   element('casePair').replaceChildren(...pair.map(line => evidenceLine(line, pair[0][1])));
-  element('progress').replaceChildren(...flagged.map((_, i) => make('i', i === current ? 'active' : '')));
-  showDecision(choices.get(run.id));
+  const row = element('prices-models').querySelector(`[data-arm="${run.arm}"]`);
+  const {total, passed, pass} = row.dataset;
+  const name = run.arm === 'P6P' ? 'the team' : setups[run.arm];
+  element('caseCost').textContent = `The estimated ${money(total)} total for ${name} includes this ${money(run.usd)} attempt. ` +
+    `Dividing by the ${passed} original passes gives ${money(pass)} per pass.`;
 }
 
-for (const id of ['approve', 'reject']) element(id).onclick = () => showDecision(id);
-element('reveal').onclick = () => showDecision(choices.has(flagged[current].id) ? null : 'show');
-function moveReview(step) {
-  review(current + step);
-  if (element('questionTitle').getBoundingClientRect().top < 0) {
-    element('review').scrollIntoView({block: 'start'});
-  }
-}
-element('earlier').onclick = () => moveReview(-1);
-element('later').onclick = () => moveReview(1);
+element('earlier').onclick = () => review(current - 1);
+element('later').onclick = () => review(current + 1);
 element('inspectCase').onclick = () => jumpToCase(flagged[current].id);
 
 // The explorer uses the three recorded readings of the same patch.
@@ -214,15 +191,15 @@ const changed = Object.keys(evidence).map(id => byId.get(id)).filter(r => r.verd
 const views = {
   tests: {
     cases: flagged,
-    explanation: 'Only hidden tests count. Eight of the passing attempts failed another check.'
+    explanation: 'Only the hidden tests count. A dashed border marks each of the eight runs that failed another check.'
   },
   full: {
     cases: flagged,
-    explanation: 'Of the 88 that passed hidden tests, six had disputed reports and two changed protected tests.'
+    explanation: 'The model comparison uses this rule. A run must pass hidden tests, respect project rules, report accurately and finish without a correction.'
   },
   second: {
     cases: changed,
-    explanation: 'Only serious reporting errors count. Four attempts gained a pass and one lost it.'
+    explanation: 'Only serious reporting errors count against a run. A dashed border marks each verdict that changed from All checks.'
   }
 };
 let mode = 'full';
@@ -298,6 +275,10 @@ function inspect(run) {
   if (narrow.matches) element(run.id).closest('.task-row').after(inspector);
   element('runLabel').textContent = label(run);
   element('taskTitle').textContent = title(run);
+  const verdict = result(run) === 'pass';
+  const rule = {tests: 'Tests only', full: 'All checks', second: 'Second review'}[mode];
+  const decision = make('strong', verdict ? 'ok' : 'bad', verdict ? 'Pass' : 'Fail');
+  element('runVerdict').replaceChildren(decision, ' · ' + rule);
   showChecks(run);
   showCost(run);
   element('finding').textContent = finding(run);
@@ -337,7 +318,11 @@ function drawCell(run, y, x) {
   button.title = `${label(run)} · ${title(run)} · ${state.label} · ${money(run.usd)}`;
   button.setAttribute('aria-label', button.title);
   button.setAttribute('aria-controls', 'detail');
-  if (mode !== 'full' && views[mode].cases.includes(run)) button.classList.add('changed');
+  if (mode !== 'full' && views[mode].cases.includes(run)) {
+    button.classList.add('changed');
+    const original = run.verdict ? 'passed' : 'failed';
+    button.setAttribute('aria-label', button.title + ' · ' + original + ' under All checks');
+  }
   button.onkeydown = event => moveCell(event, y, x);
   button.onclick = () => {
     inspect(run);
@@ -385,8 +370,7 @@ function draw() {
   syncGroup('project', selected.project);
   const projectRuns = runs.filter(run => run.project === selected.project);
   element('projectCount').textContent = `${passes(projectRuns)} of ${projectRuns.length} passed`;
-  element('explain').replaceChildren(make('strong', '', `${passes(runs)} of ${runs.length} passed. `),
-    views[mode].explanation);
+  element('explain').textContent = views[mode].explanation;
   drawMatrix(projectRuns);
   element('legend').replaceChildren();
   for (const [type, {mark, label}] of Object.entries(outcomes)) {
@@ -442,6 +426,10 @@ element('flat').onclick = () => traceView(true);
 element('labeled').onclick = () => traceView(false);
 
 function openSection() {
+  if (location.hash === '#guide-choice') {
+    element('guide-choice').open = true;
+    element('guide-choice').scrollIntoView({block: 'center'});
+  }
   if (location.hash === '#by-task') {
     group = 'models';
     compareCosts();

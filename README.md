@@ -4,7 +4,7 @@
 
 I gave three coding setups the same 16 tasks in Hono and SQLGlot. Each tried every task twice. **Opus and Fable both passed 27 of 32 runs.** At the study’s list prices, Opus cost 30% less per pass. Fable finished 3.8 minutes faster per run on average.
 
-[**Explore the results ↗**](https://natenc12.github.io/software-factory-lab/) · [Judge a disputed patch](https://natenc12.github.io/software-factory-lab/#review) · [Check the math](METHOD.md#how-i-estimated-cost)
+[**Explore the results ↗**](https://natenc12.github.io/software-factory-lab/) · [Why eight runs failed review](https://natenc12.github.io/software-factory-lab/#review) · [Check the math](METHOD.md#how-i-estimated-cost)
 
 | Setup | Passed all checks | Est. cost / run | Est. cost / pass | Avg. time |
 |---|---:|---:|---:|---:|
