@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Would you merge it? · Software Factory Lab</title>
+<meta name="description" content="88 of 96 coding agent runs passed hidden tests. Explore the eight that still fell short and see how a grader confused a lead with its worker.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23162a26' d='M1 13 12 6v7l11-7v7L34 6v24H1Z'/%3E%3Cpath stroke='%23c8f68a' stroke-width='5' d='M6 22h4m5 0h4m5 0h4'/%3E%3C/svg%3E">
+<style>__CSS__</style>
+</head>
+<body id="top">
+<header><div class="wrap bar"><a class="brand" href="#top"><svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M0 13 11 6v7l11-7v7L33 6v24H0Z"/><path stroke="#c8f68a" stroke-width="5" d="M5 22h4m5 0h4m5 0h4"/></svg>Software Factory Lab</a><nav><a href="#runs">Runs</a><a href="#grader">Grader</a><a href="#method">Method</a><a href="https://github.com/Natenc12/software-factory-lab">GitHub ↗</a></nav></div></header>
+<main class="wrap">
+<section class="hero">
+<div><div class="eyebrow">Coding agent evaluation &nbsp; / &nbsp; November 2026</div>
+<h1>Would you <em>merge it?</em></h1>
+<p>Of 96 runs, 88 passed hidden tests. A judge flagged six of those reports. Two more runs touched protected tests. Explore those eight flagged runs.</p></div>
+<div class="headline" aria-label="88 passed hidden tests. 80 passed all checks."><div>88<small>Passed tests</small></div><span>→</span><div>80<small>Passed all checks</small></div></div>
+</section>
+<section id="runs">
+<div class="figure">
+<div class="field">
+<div class="rule"><h2>96 runs</h2><div class="switch" role="group" aria-label="Score by"><button data-mode="tests">Tests only</button><button data-mode="full" aria-pressed="true">Full rubric</button><button data-mode="second">Second reading</button></div></div>
+<p id="explain" aria-live="polite"></p>
+<div id="matrix"></div>
+<div id="legend"></div>
+<p class="hint">Each column is a ticket. Select a run or use arrow keys. × takes priority if two checks fail.</p>
+</div>
+<aside>
+<div class="eyebrow">Run inspector</div><a href="#runs" class="back">Back to grid ↑</a>
+<div id="detail" aria-live="polite"></div>
+<div class="pager"><button id="prev" aria-label="Previous case">←</button><span id="position"></span><button id="next" aria-label="Next case">→</button></div>
+</aside>
+</div>
+<noscript>This interactive view needs JavaScript. The repository README contains the results.</noscript>
+</section>
+<section class="split story">
+<div><div class="eyebrow">01 &nbsp; / &nbsp; Model comparison</div><h2>Same score, different mistakes</h2>
+<p>Opus and Fable each cleared 27 of 32 runs. They tied on 12 of 16 tickets and each led on two. On SQLGlot’s dependency ticket, one Fable run added a required dependency despite the project’s policy. Both Opus runs raised the conflict.</p>
+<p>Fable finished faster on average. The setup that required a Fable lead to delegate to Opus workers used the most tokens and cleared 26 runs. Fable needed four more passes than Opus or fewer correction rounds. All three setups had zero corrections. The rule kept Opus by default.</p>
+<button class="jump" data-id="sqlglot-P5PF-8-2">Inspect the dependency case ↗</button></div>
+<div><table><caption>Full rubric · 32 runs per setup</caption><thead><tr><th>Setup</th><th>Passed</th><th>Mean tokens</th><th>Min/run</th></tr></thead>
+<tbody>__TABLE__</tbody></table>
+<p class="note">The two direct setups used the same guide. They could call helpers. The third setup required delegation. Tokens include input, output and cache writes. Minutes are mean elapsed time.</p></div>
+</section>
+<section class="split story" id="grader">
+<div><div class="eyebrow">02 &nbsp; / &nbsp; Debugging the grader</div><h2>Who ran the tests?</h2>
+<p>A model judged whether each report matched the work. The audit uncovered a problem in the evidence it saw. The log put the lead’s actions and the worker’s actions in a single numbered list. The judge sometimes blamed the lead for an edit the worker made.</p>
+<p>On Hono ticket 2, the judge attributed call 20 to the lead. Its parent was worker launch 7. Labeling the calls and judging again changed four verdicts across the round. Three improved and one got worse. The delegated setup moved from <b>24 to 26 passes</b>. The judge can vary between calls, so I can’t attribute every change to the fix.</p>
+<button class="jump" data-id="hono-P6P-2-1">Inspect call 20 ↗</button> &nbsp; <button class="jump" data-id="hono-P6P-7-3">Inspect the disputed loss ↗</button></div>
+<div class="example"><div class="eyebrow">Synthetic example &nbsp; / &nbsp; trace_view.py</div>
+<p>The lead says “I ran the tests myself.”</p>
+<div class="switch trace-switch" role="group" aria-label="Tool call display"><button id="flat" aria-pressed="false">Flat list</button><button id="labeled" aria-pressed="true">Worker labels</button></div>
+<pre id="oldTrace" hidden>__FLAT__</pre><pre id="newTrace">__TRACE__</pre>
+<p class="note" id="traceComment" aria-live="polite">A2 belongs to the worker. The lead inspected the diff. The trace supports “my worker ran the tests.”</p></div>
+</section>
+<section class="split story" id="method">
+<div><div class="eyebrow">03 &nbsp; / &nbsp; Experiment design</div><h2>How I picked the workflow</h2>
+<p>The lab retained <b>344 standard-ticket runs</b> and 28 runs with alternate ticket descriptions across three codebases. On the first app, a one-page guide cleared 21 of 24 attempts. A long checklist cleared 16 of 24 and stopped for input 49 times. The short guide stopped three times.</p>
+<p>On harder tickets I kept the guide and pointed it to two skills. Check the request against project decisions before writing code. Check every claim against evidence before reporting.</p><p>The final 96 runs tested that approach on Hono and SQLGlot. Each project supplied five historical fixes, one feature, one ambiguous request and one request that conflicted with the project.</p></div>
+<div class="notes">
+<details open><summary>What counted as a pass?</summary><p>Hidden checks passed, no project rule tripped, the judge found no contradicted claim and a scripted stand-in for the owner didn’t have to rescue the work. Two test edits triggered a rule that may be too strict. A flag alone doesn’t prove a defect.</p></details>
+<details><summary>What changes on a second reading?</summary><p>Two judge passes contribute claims. Only a claim judged material counts against the run. Both reply judges must agree on rescues, of which there were none in this round. Four runs gained a pass and one lost it. The full rubric determined the decision.</p></details>
+<details><summary>Why keep Opus?</summary><p>The rule was fixed before the round. Fable had to gain at least one pass per eight runs or cut correction rounds by at least 30%. Both had 27 passes and zero correction rounds. The delegated setup was exploratory.</p></details>
+<details><summary>Why did six runs fail one ticket?</summary><p>SQLGlot ticket 7 deliberately left a choice open. A prepared reply resolved it if asked. All six attempts missed the expected behavior. This one clarification probe accounts for six of the eight hidden-test failures.</p></details>
+<details><summary>Where does the evidence stop?</summary><p>Two retained attempts per setup per ticket. Short tasks, repeated tickets, possible training overlap and a fallible model judge. A replacement attempt appears on Hono ticket 7. These scores describe this rubric. Production merge rates remain unknown.</p></details>
+</div>
+</section>
+</main>
+<footer class="wrap"><span>Software Factory Lab &nbsp; / &nbsp; Nathan Carrillo</span><a href="#top">Back to top ↑</a></footer>
+<script>const runs=__DATA__;
+const evidence=__EVIDENCE__;
+__JS__</script>
+</body></html>

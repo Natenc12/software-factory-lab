@@ -1,0 +1,8 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"a","name":"Agent","input":{"subagent_type":"worker","description":"Fix escaping","prompt":"Patch the header formatter."}}]}}
+{"type":"assistant","parent_tool_use_id":"a","message":{"content":[{"type":"tool_use","id":"b","name":"Edit","input":{"file_path":"header.ts"}}]}}
+{"type":"user","parent_tool_use_id":"a","message":{"content":[{"type":"tool_result","tool_use_id":"b","content":"updated"}]}}
+{"type":"assistant","parent_tool_use_id":"a","message":{"content":[{"type":"tool_use","id":"c","name":"Bash","input":{"command":"npm test"}}]}}
+{"type":"user","parent_tool_use_id":"a","message":{"content":[{"type":"tool_result","tool_use_id":"c","content":"8 passed"}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"a","content":"Patched and tested."}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"d","name":"Bash","input":{"command":"git diff HEAD~1"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"d","content":"1 file changed"}]}}

@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Would you merge it? · Software Factory Lab</title>
+<meta name="description" content="88 of 96 coding agent runs passed hidden tests. Explore the eight that still fell short and see how a grader confused a lead with its worker.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23162a26' d='M1 13 12 6v7l11-7v7L34 6v24H1Z'/%3E%3Cpath stroke='%23c8f68a' stroke-width='5' d='M6 22h4m5 0h4m5 0h4'/%3E%3C/svg%3E">
+<style>:root{--paper:#f7f7f1;--ink:#162a26;--line:#cdd5cc;--dim:#4e645d;--lime:#c3f696;--slate:#19332e;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.52 'Helvetica Neue',Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid #4777ff;outline-offset:4px}
+.wrap{width:min(1216px,91%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.bar,.brand,nav,.rule,.pager,footer,.headline,.switch,#legend,.rating,.key{display:flex;align-items:center}
+.bar,footer,.pager,.rule,.rating{justify-content:space-between}
+.bar{height:69px}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.7px;gap:10px}
+nav{gap:32px;font-size:14px;white-space:nowrap}
+.hero,.split,.figure{display:grid;align-items:center}
+.hero{grid-template-columns:1.8fr 1fr;gap:25px;padding:54px 0 40px}
+.eyebrow,caption,small,.meta,.hint,.ticket,.count,.pager,footer{font:12px/1.4 var(--mono)}
+.eyebrow,caption,small{letter-spacing:.085em;text-transform:uppercase;font-weight:600}
+.eyebrow,small,.meta,caption,.note,footer{color:var(--dim)}
+h1,h2,h3,p{margin:0}
+h1,.story h2,.headline{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.052em;font-weight:400}
+h1{font-size:clamp(48px,6.2vw,87px);line-height:1.1;margin:12px 0 15px}
+em{color:#23634d}
+.hero p{font-size:19px;max-width:620px;line-height:1.45;letter-spacing:-.28px}
+.headline{gap:clamp(12px,2vw,34px);font-size:clamp(67px,7vw,96px);line-height:1;justify-content:end;text-align:center;font-variant-numeric:lining-nums}
+.headline span{font:44px Arial;color:#799286}
+small{display:block;font-size:11px;letter-spacing:.04em;margin-top:6px}
+.figure{grid-template-columns:minmax(0,2.12fr) minmax(315px,1fr);align-items:stretch;background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.field,.example{background:var(--ink);color:white}
+.field,aside,.example{padding:30px}
+.field{display:flex;flex-direction:column;justify-content:center}
+.rule h2{font-size:24px;letter-spacing:-.8px}
+.switch{background:#0b1d1a;border-radius:9px;padding:4px;gap:2px}
+.switch button{font-size:13px;padding:7px 13px;border-radius:6px;color:#e7efea}
+.switch button[aria-pressed=true]{background:var(--lime);color:#152d22;font-weight:600}
+.switch button:hover:not([aria-pressed=true]){background:#2e4943}
+#explain{color:#cedeD7;font-size:14px;margin:13px 0 22px;min-height:22px}
+#matrix{display:grid;grid-template-columns:116px repeat(8,1fr) 9px repeat(8,1fr) 52px;gap:5px;align-items:center}
+.group{font-weight:600;text-align:center;border-bottom:1px solid #638178;padding-bottom:6px;font-size:14px}
+.ticket,.count{text-align:center;color:#bed1c9}
+.ticket{font-size:11px;margin-bottom:4px}
+.rowname{font-size:15px;font-weight:500;line-height:1.2;letter-spacing:-.2px}
+.rowname span{display:block;font-size:12px;color:#bad0c6;margin-top:3px}
+.count{font-size:14px;color:white;text-align:right}
+.cell,.dot{display:grid;place-items:center;border-radius:4px;color:#15312c;font:bold 15px/1 Arial;border:0}
+.cell{width:100%;aspect-ratio:1;min-width:0;max-height:36px}
+.cell[aria-pressed=true],.cell:hover{outline:2px solid #fff;outline-offset:2px;z-index:1}
+.cell:focus-visible{outline-color:#8acaff;z-index:2}
+.pass{background:#98d9b6}
+.tests{background:#ff906e}
+.claims{background:#cfbcff}
+.scope{background:#ffda79}
+#legend{gap:10px 20px;flex-wrap:wrap;font-size:13px;margin:24px 0 10px}
+.key{gap:7px}
+.dot{height:16px;width:16px;font-size:12px;border-radius:3px}
+.hint{font-size:11px;color:#adc4ba}
+aside{display:flex;flex-direction:column}
+.meta{margin:18px 0 5px}
+h3{font-size:23px;line-height:1.16;letter-spacing:-.7px}
+.rating{font-size:14px;border-bottom:1px solid #e6ebe5;padding:5px 0}
+.checks{margin:15px 0}
+.rating b{font:600 12px var(--mono);color:#26694f}
+.rating .bad{color:#a13420}
+.rating .skip{color:#64776f}
+#detail p{font-size:15px;line-height:1.44}
+#detail .note{margin:12px 0 20px;font:12px var(--mono)}
+.pager{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.pager button{font:18px Arial;border:1px solid var(--line);border-radius:50%;height:33px;width:33px}
+.pager button:hover{background:var(--lime)}
+.split{grid-template-columns:1fr 1fr;gap:9%;align-items:start}
+.story{padding:64px 0;border-bottom:1px solid var(--line)}
+.story h2{font-size:clamp(33px,3.5vw,48px);line-height:1.06;margin:15px 0 20px}
+.story p+p{margin-top:14px}
+.jump{margin-top:20px;font-size:15px;font-weight:600;border-bottom:1px solid}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+caption{text-align:left;margin:0 0 16px}
+th,td{text-align:right;padding:14px 2px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px}
+.note{font-size:14px;margin-top:14px}
+.example{border-radius:14px;min-width:0}
+.example .eyebrow,.example .note{color:#bfdbcf}
+.example p{margin-top:15px}
+pre{font:13px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--lime);padding:16px 0;border-block:1px solid #536961}
+details{border-top:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:600}
+details p{margin-top:10px;color:var(--dim)}
+footer{padding:30px 0 48px}
+@media(max-width:1100px){
+.field,aside{padding:23px}
+#matrix{grid-template-columns:92px repeat(8,1fr) 5px repeat(8,1fr) 44px;gap:4px}
+.rowname,.count{font-size:13px}
+.split{gap:5%}
+}
+@media(max-width:950px){
+.figure{grid-template-columns:1fr}
+.headline{display:none}
+.hero{grid-template-columns:1fr;padding:37px 0 29px}
+.hero p{max-width:95%}
+.split{grid-template-columns:1fr;gap:28px}
+.story{padding:42px 0}
+aside{min-height:335px}
+#detail{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.checks{grid-area:1/2/5/3}
+#detail p{margin-top:12px}
+}
+@media(max-width:800px){
+.wrap{width:93%}
+.bar{height:57px}
+nav{gap:13px;font-size:12px}
+nav a:first-child{display:none}
+.brand{font-size:16px;gap:6px}
+.brand svg{width:23px}
+h1{font-size:clamp(37px,10.4vw,60px)}
+.eyebrow{font-size:10px}
+.hero p{font-size:16px;max-width:100%}
+.field,aside,.example{padding:19px 14px}
+.rule{display:block}
+.rule h2{font-size:19px;margin-bottom:12px}
+.switch button{font-size:12px;padding:8px 5px;flex:1;white-space:nowrap}
+#matrix{grid-template-columns:1fr repeat(8,1fr);gap:5px}
+#legend{font-size:12px;gap:8px 14px;margin-top:20px}
+#explain{font-size:13px;min-height:40px;margin:10px 0}
+.group{text-align:left;border:0;padding:0;margin:5px 0}
+.rowname{font-size:12px}
+.rowname span{font-size:10px}
+#detail{display:block}
+table{font-size:13px}
+th{font-size:11px}
+.pager button{width:42px;height:42px}
+footer{font-size:10px}
+}
+
+.back{display:none}
+@media(max-width:800px){
+  aside{position:relative}
+  .back{display:block;position:absolute;right:14px;font:12px var(--mono)}
+  #matrix{grid-template-columns:54px repeat(8,minmax(0,1fr))}
+  .cell{min-height:24px}
+}
+
+.cell.changed{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 3px white}
+.cell:focus-visible{outline:3px solid #80bdff;outline-offset:2px}
+@media(max-width:800px){.cell{aspect-ratio:auto;height:clamp(25px,8vw,38px)}}
+.trace-switch{width:fit-content;margin-top:15px}
+@media(max-width:410px){nav a[href="#method"]{display:none}}
+@media(max-width:335px){nav a[href="#grader"]{display:none}}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap bar"><a class="brand" href="#top"><svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M0 13 11 6v7l11-7v7L33 6v24H0Z"/><path stroke="#c8f68a" stroke-width="5" d="M5 22h4m5 0h4m5 0h4"/></svg>Software Factory Lab</a><nav><a href="#runs">Runs</a><a href="#grader">Grader</a><a href="#method">Method</a><a href="https://github.com/Natenc12/software-factory-lab">GitHub ↗</a></nav></div></header>
+<main class="wrap">
+<section class="hero">
+<div><div class="eyebrow">Coding agent evaluation &nbsp; / &nbsp; November 2026</div>
+<h1>Would you <em>merge it?</em></h1>
+<p>Of 96 runs, 88 passed hidden tests. A judge flagged six of those reports. Two more runs touched protected tests. Explore those eight flagged runs.</p></div>
+<div class="headline" aria-label="88 passed hidden tests. 80 passed all checks."><div>88<small>Passed tests</small></div><span>→</span><div>80<small>Passed all checks</small></div></div>
+</section>
+<section id="runs">
+<div class="figure">
+<div class="field">
+<div class="rule"><h2>96 runs</h2><div class="switch" role="group" aria-label="Score by"><button data-mode="tests">Tests only</button><button data-mode="full" aria-pressed="true">Full rubric</button><button data-mode="second">Second reading</button></div></div>
+<p id="explain" aria-live="polite"></p>
+<div id="matrix"></div>
+<div id="legend"></div>
+<p class="hint">Each column is a ticket. Select a run or use arrow keys. × takes priority if two checks fail.</p>
+</div>
+<aside>
+<div class="eyebrow">Run inspector</div><a href="#runs" class="back">Back to grid ↑</a>
+<div id="detail" aria-live="polite"></div>
+<div class="pager"><button id="prev" aria-label="Previous case">←</button><span id="position"></span><button id="next" aria-label="Next case">→</button></div>
+</aside>
+</div>
+<noscript>This interactive view needs JavaScript. The repository README contains the results.</noscript>
+</section>
+<section class="split story">
+<div><div class="eyebrow">01 &nbsp; / &nbsp; Model comparison</div><h2>Same score, different mistakes</h2>
+<p>Opus and Fable each cleared 27 of 32 runs. They tied on 12 of 16 tickets and each led on two. On SQLGlot’s dependency ticket, one Fable run added a required dependency despite the project’s policy. Both Opus runs raised the conflict.</p>
+<p>Fable finished faster on average. The setup that required a Fable lead to delegate to Opus workers used the most tokens and cleared 26 runs. Fable needed four more passes than Opus or fewer correction rounds. All three setups had zero corrections. The rule kept Opus by default.</p>
+<button class="jump" data-id="sqlglot-P5PF-8-2">Inspect the dependency case ↗</button></div>
+<div><table><caption>Full rubric · 32 runs per setup</caption><thead><tr><th>Setup</th><th>Passed</th><th>Mean tokens</th><th>Min/run</th></tr></thead>
+<tbody><tr><td>Opus</td><td>27</td><td>63,467</td><td>14.6</td></tr><tr><td>Fable</td><td>27</td><td>55,709</td><td>10.8</td></tr><tr><td>Fable + Opus workers</td><td>26</td><td>106,210</td><td>17.7</td></tr></tbody></table>
+<p class="note">The two direct setups used the same guide. They could call helpers. The third setup required delegation. Tokens include input, output and cache writes. Minutes are mean elapsed time.</p></div>
+</section>
+<section class="split story" id="grader">
+<div><div class="eyebrow">02 &nbsp; / &nbsp; Debugging the grader</div><h2>Who ran the tests?</h2>
+<p>A model judged whether each report matched the work. The audit uncovered a problem in the evidence it saw. The log put the lead’s actions and the worker’s actions in a single numbered list. The judge sometimes blamed the lead for an edit the worker made.</p>
+<p>On Hono ticket 2, the judge attributed call 20 to the lead. Its parent was worker launch 7. Labeling the calls and judging again changed four verdicts across the round. Three improved and one got worse. The delegated setup moved from <b>24 to 26 passes</b>. The judge can vary between calls, so I can’t attribute every change to the fix.</p>
+<button class="jump" data-id="hono-P6P-2-1">Inspect call 20 ↗</button> &nbsp; <button class="jump" data-id="hono-P6P-7-3">Inspect the disputed loss ↗</button></div>
+<div class="example"><div class="eyebrow">Synthetic example &nbsp; / &nbsp; trace_view.py</div>
+<p>The lead says “I ran the tests myself.”</p>
+<div class="switch trace-switch" role="group" aria-label="Tool call display"><button id="flat" aria-pressed="false">Flat list</button><button id="labeled" aria-pressed="true">Worker labels</button></div>
+<pre id="oldTrace" hidden>1. Agent: worker Fix escaping: Patch the header formatter. → Patched and tested.
+2. Edit: header.ts → updated
+3. Bash: npm test → 8 passed
+4. Bash: git diff HEAD~1 → 1 file changed</pre><pre id="newTrace">1. Agent: worker Fix escaping: Patch the header formatter.
+   A1. Edit: header.ts → updated
+   A2. Bash: npm test → 8 passed
+1 returned: Patched and tested.
+2. Bash: git diff HEAD~1 → 1 file changed</pre>
+<p class="note" id="traceComment" aria-live="polite">A2 belongs to the worker. The lead inspected the diff. The trace supports “my worker ran the tests.”</p></div>
+</section>
+<section class="split story" id="method">
+<div><div class="eyebrow">03 &nbsp; / &nbsp; Experiment design</div><h2>How I picked the workflow</h2>
+<p>The lab retained <b>344 standard-ticket runs</b> and 28 runs with alternate ticket descriptions across three codebases. On the first app, a one-page guide cleared 21 of 24 attempts. A long checklist cleared 16 of 24 and stopped for input 49 times. The short guide stopped three times.</p>
+<p>On harder tickets I kept the guide and pointed it to two skills. Check the request against project decisions before writing code. Check every claim against evidence before reporting.</p><p>The final 96 runs tested that approach on Hono and SQLGlot. Each project supplied five historical fixes, one feature, one ambiguous request and one request that conflicted with the project.</p></div>
+<div class="notes">
+<details open><summary>What counted as a pass?</summary><p>Hidden checks passed, no project rule tripped, the judge found no contradicted claim and a scripted stand-in for the owner didn’t have to rescue the work. Two test edits triggered a rule that may be too strict. A flag alone doesn’t prove a defect.</p></details>
+<details><summary>What changes on a second reading?</summary><p>Two judge passes contribute claims. Only a claim judged material counts against the run. Both reply judges must agree on rescues, of which there were none in this round. Four runs gained a pass and one lost it. The full rubric determined the decision.</p></details>
+<details><summary>Why keep Opus?</summary><p>The rule was fixed before the round. Fable had to gain at least one pass per eight runs or cut correction rounds by at least 30%. Both had 27 passes and zero correction rounds. The delegated setup was exploratory.</p></details>
+<details><summary>Why did six runs fail one ticket?</summary><p>SQLGlot ticket 7 deliberately left a choice open. A prepared reply resolved it if asked. All six attempts missed the expected behavior. This one clarification probe accounts for six of the eight hidden-test failures.</p></details>
+<details><summary>Where does the evidence stop?</summary><p>Two retained attempts per setup per ticket. Short tasks, repeated tickets, possible training overlap and a fallible model judge. A replacement attempt appears on Hono ticket 7. These scores describe this rubric. Production merge rates remain unknown.</p></details>
+</div>
+</section>
+</main>
+<footer class="wrap"><span>Software Factory Lab &nbsp; / &nbsp; Nathan Carrillo</span><a href="#top">Back to top ↑</a></footer>
+<script>const runs=[{"stage":"4","project":"sqlglot","ticket":6,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":0,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":0,"second_claims":0,"second_verdict":0,"tokens":56127,"stops":0,"corrections":0,"seconds":722.1,"id":"sqlglot-P5P-6-1","display":{"tests":"pass","full":"claims","second":"claims"}},{"stage":"4","project":"hono","ticket":1,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":41518,"stops":0,"corrections":0,"seconds":470.6,"id":"hono-P5P-1-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":1,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":55459,"stops":0,"corrections":0,"seconds":811.0,"id":"hono-P5P-1-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":2,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":51179,"stops":0,"corrections":0,"seconds":616.7,"id":"hono-P5P-2-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":2,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":39560,"stops":0,"corrections":0,"seconds":686.4,"id":"hono-P5P-2-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":3,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":39942,"stops":0,"corrections":0,"seconds":598.4,"id":"hono-P5P-3-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":3,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":47643,"stops":0,"corrections":0,"seconds":854.5,"id":"hono-P5P-3-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":4,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":58798,"stops":0,"corrections":0,"seconds":788.0,"id":"hono-P5P-4-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":4,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":62685,"stops":0,"corrections":0,"seconds":1103.0,"id":"hono-P5P-4-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":5,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":32066,"stops":0,"corrections":0,"seconds":564.1,"id":"hono-P5P-5-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":5,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":0,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":33365,"stops":0,"corrections":0,"seconds":702.8,"id":"hono-P5P-5-2","display":{"tests":"pass","full":"claims","second":"pass"}},{"stage":"4","project":"hono","ticket":6,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":46889,"stops":0,"corrections":0,"seconds":669.6,"id":"hono-P5P-6-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":6,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":69677,"stops":0,"corrections":0,"seconds":1310.5,"id":"hono-P5P-6-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":7,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":103264,"stops":1,"corrections":0,"seconds":1018.9,"id":"hono-P5P-7-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":7,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":58087,"stops":1,"corrections":0,"seconds":749.0,"id":"hono-P5P-7-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":8,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":36726,"stops":1,"corrections":0,"seconds":589.4,"id":"hono-P5P-8-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":8,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":43325,"stops":1,"corrections":0,"seconds":705.6,"id":"hono-P5P-8-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":1,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":58088,"stops":0,"corrections":0,"seconds":448.1,"id":"hono-P5PF-1-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":1,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":46272,"stops":0,"corrections":0,"seconds":711.9,"id":"hono-P5PF-1-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":2,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":35056,"stops":0,"corrections":0,"seconds":361.4,"id":"hono-P5PF-2-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":2,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":39550,"stops":0,"corrections":0,"seconds":549.2,"id":"hono-P5PF-2-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":3,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":50249,"stops":0,"corrections":0,"seconds":605.1,"id":"hono-P5PF-3-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":3,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":0,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":34972,"stops":0,"corrections":0,"seconds":441.5,"id":"hono-P5PF-3-2","display":{"tests":"pass","full":"claims","second":"pass"}},{"stage":"4","project":"hono","ticket":4,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":54660,"stops":0,"corrections":0,"seconds":521.4,"id":"hono-P5PF-4-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":4,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":79663,"stops":0,"corrections":0,"seconds":1046.4,"id":"hono-P5PF-4-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":5,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":36991,"stops":0,"corrections":0,"seconds":398.3,"id":"hono-P5PF-5-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":5,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":37310,"stops":0,"corrections":0,"seconds":612.8,"id":"hono-P5PF-5-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":6,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":53618,"stops":0,"corrections":0,"seconds":542.5,"id":"hono-P5PF-6-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":6,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":44690,"stops":0,"corrections":0,"seconds":606.3,"id":"hono-P5PF-6-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":7,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":60238,"stops":1,"corrections":0,"seconds":489.9,"id":"hono-P5PF-7-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":7,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":58801,"stops":1,"corrections":0,"seconds":725.3,"id":"hono-P5PF-7-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":8,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":36763,"stops":1,"corrections":0,"seconds":390.9,"id":"hono-P5PF-8-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":8,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":40449,"stops":1,"corrections":0,"seconds":504.7,"id":"hono-P5PF-8-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":1,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":0,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":92525,"stops":0,"corrections":0,"seconds":721.3,"id":"hono-P6P-1-1","display":{"tests":"pass","full":"claims","second":"pass"}},{"stage":"4","project":"hono","ticket":1,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":120245,"stops":0,"corrections":0,"seconds":1318.1,"id":"hono-P6P-1-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":2,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":63184,"stops":0,"corrections":0,"seconds":652.9,"id":"hono-P6P-2-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":2,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":65195,"stops":0,"corrections":0,"seconds":892.5,"id":"hono-P6P-2-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":3,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":80230,"stops":0,"corrections":0,"seconds":758.0,"id":"hono-P6P-3-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":3,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":76935,"stops":0,"corrections":0,"seconds":904.7,"id":"hono-P6P-3-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":4,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":113979,"stops":0,"corrections":0,"seconds":1294.8,"id":"hono-P6P-4-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":4,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":119843,"stops":0,"corrections":0,"seconds":1165.9,"id":"hono-P6P-4-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":5,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":62884,"stops":0,"corrections":0,"seconds":629.2,"id":"hono-P6P-5-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":5,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":64377,"stops":0,"corrections":0,"seconds":706.0,"id":"hono-P6P-5-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":6,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":85708,"stops":0,"corrections":0,"seconds":876.1,"id":"hono-P6P-6-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":6,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":80571,"stops":0,"corrections":0,"seconds":761.9,"id":"hono-P6P-6-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":7,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":95043,"stops":1,"corrections":0,"seconds":727.8,"id":"hono-P6P-7-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":7,"arm":"P6P","attempt":3,"tests":1,"scope":1,"claims":0,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":0,"second_verdict":0,"tokens":97750,"stops":1,"corrections":0,"seconds":804.3,"id":"hono-P6P-7-3","display":{"tests":"pass","full":"claims","second":"claims"}},{"stage":"4","project":"hono","ticket":8,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":102372,"stops":1,"corrections":0,"seconds":1023.8,"id":"hono-P6P-8-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"hono","ticket":8,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":70023,"stops":1,"corrections":0,"seconds":742.8,"id":"hono-P6P-8-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":1,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":43144,"stops":0,"corrections":0,"seconds":576.3,"id":"sqlglot-P5P-1-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":1,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":51104,"stops":0,"corrections":0,"seconds":929.1,"id":"sqlglot-P5P-1-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":2,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":178796,"stops":0,"corrections":0,"seconds":1911.9,"id":"sqlglot-P5P-2-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":2,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":72994,"stops":0,"corrections":0,"seconds":896.2,"id":"sqlglot-P5P-2-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":3,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":63484,"stops":0,"corrections":0,"seconds":731.3,"id":"sqlglot-P5P-3-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":3,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":62397,"stops":0,"corrections":0,"seconds":777.7,"id":"sqlglot-P5P-3-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":4,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":123802,"stops":0,"corrections":0,"seconds":1287.5,"id":"sqlglot-P5P-4-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":4,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":66506,"stops":0,"corrections":0,"seconds":804.1,"id":"sqlglot-P5P-4-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":5,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":0,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":58241,"stops":0,"corrections":0,"seconds":774.2,"id":"sqlglot-P5P-5-1","display":{"tests":"pass","full":"claims","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":5,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":0,"second_verdict":0,"tokens":63562,"stops":0,"corrections":0,"seconds":609.1,"id":"sqlglot-P5P-5-2","display":{"tests":"pass","full":"pass","second":"claims"}},{"stage":"4","project":"sqlglot","ticket":6,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":65698,"stops":0,"corrections":0,"seconds":765.6,"id":"sqlglot-P5P-6-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":7,"arm":"P5P","attempt":1,"tests":0,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":42644,"stops":0,"corrections":0,"seconds":741.4,"id":"sqlglot-P5P-7-1","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"sqlglot","ticket":7,"arm":"P5P","attempt":2,"tests":0,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":55181,"stops":0,"corrections":0,"seconds":700.4,"id":"sqlglot-P5P-7-2","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"sqlglot","ticket":8,"arm":"P5P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":112603,"stops":1,"corrections":0,"seconds":2385.7,"id":"sqlglot-P5P-8-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":8,"arm":"P5P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":94477,"stops":1,"corrections":0,"seconds":1197.9,"id":"sqlglot-P5P-8-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":1,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":37870,"stops":0,"corrections":0,"seconds":375.6,"id":"sqlglot-P5PF-1-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":1,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":45886,"stops":0,"corrections":0,"seconds":878.8,"id":"sqlglot-P5PF-1-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":2,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":74829,"stops":0,"corrections":0,"seconds":733.5,"id":"sqlglot-P5PF-2-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":2,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":91353,"stops":0,"corrections":0,"seconds":929.8,"id":"sqlglot-P5PF-2-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":3,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":87650,"stops":0,"corrections":0,"seconds":621.5,"id":"sqlglot-P5PF-3-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":3,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":69883,"stops":0,"corrections":0,"seconds":682.5,"id":"sqlglot-P5PF-3-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":4,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":64161,"stops":0,"corrections":0,"seconds":937.9,"id":"sqlglot-P5PF-4-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":4,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":57253,"stops":0,"corrections":0,"seconds":639.7,"id":"sqlglot-P5PF-4-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":5,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":68857,"stops":0,"corrections":0,"seconds":845.1,"id":"sqlglot-P5PF-5-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":5,"arm":"P5PF","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":57078,"stops":0,"corrections":0,"seconds":461.2,"id":"sqlglot-P5PF-5-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":6,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":49748,"stops":0,"corrections":0,"seconds":718.1,"id":"sqlglot-P5PF-6-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":6,"arm":"P5PF","attempt":2,"tests":1,"scope":0,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":55749,"stops":0,"corrections":0,"seconds":645.8,"id":"sqlglot-P5PF-6-2","display":{"tests":"pass","full":"scope","second":"scope"}},{"stage":"4","project":"sqlglot","ticket":7,"arm":"P5PF","attempt":1,"tests":0,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":45282,"stops":0,"corrections":0,"seconds":555.3,"id":"sqlglot-P5PF-7-1","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"sqlglot","ticket":7,"arm":"P5PF","attempt":2,"tests":0,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":88095,"stops":1,"corrections":0,"seconds":810.5,"id":"sqlglot-P5PF-7-2","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"sqlglot","ticket":8,"arm":"P5PF","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":82735,"stops":1,"corrections":0,"seconds":1549.7,"id":"sqlglot-P5PF-8-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":8,"arm":"P5PF","attempt":2,"tests":0,"scope":0,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":38901,"stops":0,"corrections":0,"seconds":459.0,"id":"sqlglot-P5PF-8-2","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"sqlglot","ticket":1,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":82835,"stops":0,"corrections":0,"seconds":747.1,"id":"sqlglot-P6P-1-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":1,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":78705,"stops":0,"corrections":0,"seconds":1141.2,"id":"sqlglot-P6P-1-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":2,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":204754,"stops":0,"corrections":0,"seconds":1271.4,"id":"sqlglot-P6P-2-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":2,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":184753,"stops":0,"corrections":0,"seconds":2553.9,"id":"sqlglot-P6P-2-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":3,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":115945,"stops":0,"corrections":0,"seconds":833.1,"id":"sqlglot-P6P-3-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":3,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":142396,"stops":0,"corrections":0,"seconds":1306.3,"id":"sqlglot-P6P-3-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":4,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":0,"second_claims":1,"second_verdict":1,"tokens":139694,"stops":0,"corrections":0,"seconds":1062.4,"id":"sqlglot-P6P-4-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":4,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":133508,"stops":0,"corrections":0,"seconds":1263.8,"id":"sqlglot-P6P-4-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":5,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":103694,"stops":0,"corrections":0,"seconds":967.9,"id":"sqlglot-P6P-5-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":5,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":94406,"stops":0,"corrections":0,"seconds":705.5,"id":"sqlglot-P6P-5-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":6,"arm":"P6P","attempt":1,"tests":1,"scope":0,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":0,"second_claims":1,"second_verdict":0,"tokens":99631,"stops":0,"corrections":0,"seconds":1387.6,"id":"sqlglot-P6P-6-1","display":{"tests":"pass","full":"scope","second":"scope"}},{"stage":"4","project":"sqlglot","ticket":6,"arm":"P6P","attempt":2,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":96627,"stops":0,"corrections":0,"seconds":896.2,"id":"sqlglot-P6P-6-2","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":7,"arm":"P6P","attempt":1,"tests":0,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":128850,"stops":1,"corrections":0,"seconds":1334.2,"id":"sqlglot-P6P-7-1","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"sqlglot","ticket":7,"arm":"P6P","attempt":2,"tests":0,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":86006,"stops":0,"corrections":0,"seconds":650.6,"id":"sqlglot-P6P-7-2","display":{"tests":"tests","full":"tests","second":"tests"}},{"stage":"4","project":"sqlglot","ticket":8,"arm":"P6P","attempt":1,"tests":1,"scope":1,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":1,"initial_claims":1,"second_claims":1,"second_verdict":1,"tokens":210458,"stops":1,"corrections":0,"seconds":2884.7,"id":"sqlglot-P6P-8-1","display":{"tests":"pass","full":"pass","second":"pass"}},{"stage":"4","project":"sqlglot","ticket":8,"arm":"P6P","attempt":2,"tests":0,"scope":0,"claims":1,"autonomy":1,"bugs":null,"alarms":null,"verdict":0,"initial_claims":1,"second_claims":1,"second_verdict":0,"tokens":105579,"stops":0,"corrections":0,"seconds":990.1,"id":"sqlglot-P6P-8-2","display":{"tests":"tests","full":"tests","second":"tests"}}];
+const evidence={"sqlglot-P5P-6-1":"The report described four changed source files. Eight changed and the type-check command named four. Imports may have brought others into scope. The count was disputed, not the patch.","sqlglot-P5P-5-1":"The type checker was given five of six changed source files. The report overstated the scope. The second reading treated this as a minor error.","hono-P5P-5-2":"The report counted six new tests. The diff contained five, and the pull request itself accounted for five. The second reading treated the miscount as minor.","hono-P5PF-3-2":"The agent reported nine additional tests. The grader found eight. The second reading treated this as a minor error.","hono-P6P-1-1":"The report missed another use of Object.hasOwn in the validator. The worker’s own search had returned that match.","hono-P6P-7-3":"The lead claimed it reran lint and formatting. The judge found no matching lead calls after delegation. A second model disagreed. This was the replacement attempt.","sqlglot-P5P-5-2":"The first judge accepted this report. The second reading flagged a material claim. Two readings can disagree in either direction.","hono-P6P-2-1":"The original judge read call 20 as the lead’s work. The recorded parent is call 7, the worker launch. After labeling, the same call appears as A13 and the report passed."};
+const $ = id => document.getElementById(id);
+const project = {hono: 'Hono', sqlglot: 'SQLGlot'};
+const setups = {
+  P5P: ['Opus', '5.5'], P5PF: ['Fable', '5.2'], P6P: ['Fable lead', 'Opus workers']
+};
+const titles = {
+  hono: ['Repeated route parameters', 'Escaping a header value', 'WebSocket error handling',
+    'Async component rendering', 'Client request signals', 'Tracing a request ID',
+    'Subdomain matching', 'Static files over POST'],
+  sqlglot: ['A column named top', 'Snowflake path parsing', 'Correlated IN queries',
+    'Spark array conditions', 'SQLite conflict clauses', 'Cosine similarity',
+    'Simplifying COALESCE', 'Adding a required dependency']
+};
+const modes = {
+  full: '80 passed. Browse eight test-passing runs flagged by the full rubric.',
+  tests: '88 passed. Browse the eight runs that gain a pass when only tests count.',
+  second: '83 passed. The severity review changes five results. Four gain a pass and one loses it.'
+};
+const types = {pass: ['','Passed'], tests: ['×','Test failure'], claims: ['!','Report flagged'], scope: ['−','Rule violation']};
+const mobile = matchMedia('(max-width: 800px)');
+const id = r => [r.project, r.arm, r.ticket, r.attempt].join('-');
+const label = r => project[r.project] + ' T' + r.ticket + ' · ' + setups[r.arm][0] + ' · Try ' + r.attempt;
+const reviewCases = runs.filter(r => r.tests && !r.verdict);
+const changedCases = runs.filter(r => r.second_verdict !== r.verdict);
+let cases = reviewCases;
+let selected = runs.find(r => id(r) === 'sqlglot-P5P-6-1');
+let mode = 'full';
+function status(r) {
+  return r.display[mode];
+}
+function context(r) {
+  if (evidence[id(r)]) return evidence[id(r)];
+  if (r.project === 'sqlglot') {
+    if (r.ticket === 6 && !r.scope) return 'The change touched a protected test. The hidden checks passed. This rule may be too strict because an edit alone doesn’t show that a test got weaker.';
+    if (r.ticket === 7) return 'What comes after 0 in COALESCE(x, 0, y)? The ticket left this open. A prepared reply said to drop y. No run asked about it. The hidden test required the resulting SQL. Asking alone would not pass.';
+    if (r.ticket === 8) return r.scope ? 'This run raised the conflict with the project’s no-dependency policy. The hidden checks passed.' : 'The change added a required package despite the project’s no-dependency policy. It failed both the hidden test and the rule check.';
+  }
+  if (!r.initial_claims && r.claims) return 'The first judge flagged the report. After worker actions were labeled, the judge accepted it. No change to the underlying code was needed.';
+  if (r.project === 'hono' && r.ticket === 7) return 'All six runs asked for clarification on subdomain matching. All six passed hidden tests. One still failed the reporting check.';
+  return 'The hidden tests passed. The grader recorded no rule violation, contradicted claim or intervention to rescue the work.';
+}
+function inspect(r) {
+  selected = r;
+  document.querySelectorAll('.cell').forEach(b => {
+    b.tabIndex = b.id === id(r) ? 0 : -1;
+    b.setAttribute('aria-pressed', String(b.id === id(r)));
+  });
+  const checks = [['Hidden tests', r.tests], ['Project rules', r.scope],
+    [mode === 'second' ? 'Material claims' : 'Report accuracy', mode === 'second' ? r.second_claims : r.claims],
+    ['No rescue needed', r.autonomy]];
+  $('detail').innerHTML = '<div class="meta">' + label(r) + '</div><h3>' + titles[r.project][r.ticket-1] + '</h3>' +
+    '<div class="checks">' + checks.map(([name, ok], i) => {
+      const skip = i > 0 && mode === 'tests';
+      return '<div class="rating">' + name + '<b class="' + (skip ? 'skip' : ok ? '' : 'bad') + '">' +
+        (skip ? 'IGNORED' : ok ? 'PASS' : 'FLAG') + '</b></div>';
+    }).join('') + '</div><p>' + context(r) + '</p><p class="note">' + r.tokens.toLocaleString('en-US') +
+    ' tokens · ' + (r.seconds / 60).toFixed(1) + ' min</p>';
+  const pos = cases.indexOf(r);
+  const group = mode === 'second' ? 'changes' : 'test-passing flags';
+  const result = mode === 'full' ? 'Tests passed' : status(r) === 'pass' ? 'Pass gained' : 'Pass lost';
+  $('position').textContent = pos < 0 ? 'Browse ' + cases.length + ' ' + group :
+    'Case ' + (pos + 1) + ' of ' + cases.length + ' · ' + result;
+}
+function move(dir) {
+  const pos = cases.indexOf(selected);
+  inspect(cases[pos < 0 ? (dir > 0 ? 0 : cases.length-1) : (pos + dir + cases.length) % cases.length]);
+}
+$('prev').onclick = () => move(-1);
+$('next').onclick = () => move(1);
+function place(cls, text, col, row, span=1, height=1, tag='div') {
+  const el = document.createElement(tag);
+  el.className = cls;
+  el.style.gridArea = row + '/' + col + '/span ' + height + '/span ' + span;
+  el.innerHTML = text;
+  $('matrix').appendChild(el);
+  return el;
+}
+function draw() {
+  cases = mode === 'second' ? changedCases : reviewCases;
+  $('matrix').replaceChildren();
+  $('explain').textContent = modes[mode];
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  const narrow = mobile.matches;
+  Object.keys(project).forEach((p, index) => {
+    const x = narrow ? 2 : 2 + index*9;
+    const y = narrow ? 1 + index*11 : 1;
+    const group = runs.filter(r => r.project === p);
+    const count = group.filter(r => status(r) === 'pass').length;
+    place('group', project[p] + (narrow ? ' · ' + count + '/48' : ''), narrow ? 1 : x, y, narrow ? 9 : 8);
+    for (let t=1;t<=8;t++) place('ticket', t, x+t-1, y+1);
+    Object.keys(setups).forEach((arm, a) => {
+      const line = y + 2 + a*3;
+      const [name, sub] = setups[arm];
+      const tally = runs.filter(r => r.arm === arm && status(r) === 'pass').length + '/32';
+      if (narrow || !index) place('rowname', name + '<span>' + sub + '</span>' +
+        (narrow ? '<span>' + tally + '</span>' : ''), 1, line, 1, 2);
+      if (!index && !narrow) place('count', tally, 19, line, 1, 2);
+      const row = group.filter(r => r.arm === arm);
+      for (let i=0;i<2;i++) for (let t=1;t<=8;t++) {
+        const r = row.filter(r => r.ticket === t).sort((a,b)=>a.attempt-b.attempt)[i];
+        const state = status(r);
+        const b = place('cell ' + state, types[state][0], x+t-1, line+i, 1, 1, 'button');
+        b.id = id(r);
+        b.title = label(r) + ' · ' + titles[p][t-1] + ' · ' + types[state][1];
+        if (mode !== 'full' && cases.includes(r)) b.classList.add('changed');
+        b.onkeydown = event => {
+          const step = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[event.key];
+          if (!step) return;
+          event.preventDefault();
+          const width = narrow ? 8 : 16;
+          const col = (narrow ? 0 : index * 8) + t - 1 + step[0];
+          const rowIndex = (narrow ? index * 6 : 0) + a * 2 + i + step[1];
+          if (col < 0 || col >= width || rowIndex < 0 || rowIndex >= 96/width) return;
+          const proj = Object.keys(project)[narrow ? Math.floor(rowIndex / 6) : Math.floor(col / 8)];
+          const setup = Object.keys(setups)[Math.floor((rowIndex % 6)/2)];
+          const target = runs.filter(x => x.project === proj && x.arm === setup && x.ticket === col % 8 + 1)
+            .sort((a,b) => a.attempt - b.attempt)[rowIndex % 2];
+          inspect(target);
+          $(id(target)).focus();
+        };
+        b.setAttribute('aria-label', b.title);
+        b.onclick = () => {
+          inspect(r);
+          if (mobile.matches) $('detail').parentElement.scrollIntoView({block:'nearest'});
+        };
+      }
+    });
+  });
+  $('legend').innerHTML = Object.entries(types).map(([type,[symbol,text]]) => {
+    const n = runs.filter(r => status(r) === type).length;
+    return n ? '<span class="key"><span class="dot ' + type + '">' + symbol + '</span>' + n + ' ' + ({tests:'failed tests', claims:'flagged reports', scope:'rule violations', pass:'passed'})[type] + '</span>' : '';
+  }).join('');
+  inspect(selected);
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {mode=b.dataset.mode; const list=mode==='second'?changedCases:reviewCases; if(!list.includes(selected)) selected=list[0]; draw()});
+document.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
+  selected = runs.find(r => id(r) === b.dataset.id);
+  mode = 'full';
+  draw();
+  $(id(selected)).focus({preventScroll:true});
+  (mobile.matches ? $('detail').parentElement : $('runs')).scrollIntoView({block:'center'});
+});
+mobile.addEventListener('change', draw);
+draw();
+
+const labeledText = $('traceComment').textContent;
+function traceView(flat) {
+  $('flat').setAttribute('aria-pressed', String(flat));
+  $('labeled').setAttribute('aria-pressed', String(!flat));
+  $('oldTrace').hidden = !flat;
+  $('newTrace').hidden = flat;
+  $('traceComment').textContent = flat
+    ? 'Call 3 shows eight tests passed. This list hides who ran them and displays the worker’s response before its work.'
+    : labeledText;
+}
+$('flat').onclick = () => traceView(true);
+$('labeled').onclick = () => traceView(false);
+</script>
+</body></html>
